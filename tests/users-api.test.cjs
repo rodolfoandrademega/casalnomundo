@@ -58,3 +58,13 @@ test('native users may explicitly grant creation permission',async()=>{
  const {res,calls}=await call({body:{...input,permissions:['profile','users']}},[response(true),response([]),response({id:'creator-id'}),response(null)]);
  assert.equal(res.code,201);assert.deepEqual(JSON.parse(calls[3].body).permissions,['profile','users']);
 });
+
+test('native and delegated creators with Sites may grant the Sites permission',async()=>{
+ for(const native of [true,false]){
+  const responses=[response(native),...native?[]:[response([{active:true,permissions:['users','website']}])],response([]),response({id:'site-editor'}),response(null)];
+  const {res,calls}=await call({body:{...input,permissions:['website']}},responses);
+  assert.equal(res.code,201);assert.deepEqual(JSON.parse(calls.at(-1).body).permissions,['website']);
+ }
+ const {res,calls}=await call({body:{...input,permissions:['website']}},[response(false),response([{active:true,permissions:['users','profile']}])]);
+ assert.equal(res.code,403);assert.equal(calls.length,2);
+});

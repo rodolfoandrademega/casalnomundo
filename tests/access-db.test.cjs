@@ -55,5 +55,32 @@ test('PostgreSQL enforces section permissions, native-only management and revoca
   await assert.rejects(db.query('insert into storage.objects(bucket_id,name) values($1,$2)',['site-images','images/profile/disabled.png']),/row-level security/);
   await user(native);revision=(await db.query('select updated_at::text as revision from public.site_content')).rows[0].revision;
   const website=await db.query('select public.save_site_sections($1,$2) as result',[{website:{enabled:true,name:'Native site'}},revision]);assert.equal(website.rows[0].result.payload.website.name,'Native site');assert.equal(website.rows[0].result.payload.profile.name,'Allowed');
+
+  // Upgrade existing active members, preserving inactive accounts and unrelated access.
+  await db.exec('reset role');
+  const inactive='00000000-0000-0000-0000-000000000004';
+  await db.query('insert into auth.users(id,email) values($1,$2)',[inactive,'inactive@example.com']);
+  await db.query('insert into public.site_members(user_id,name,permissions,active) values($1,$2,$3,false)',[inactive,'Inactive',['profile']]);
+  for(let pass=0;pass<2;pass++)await db.exec(fs.readFileSync(path.join(__dirname,'../supabase/access-sites.sql'),'utf8'));
+  assert.deepEqual((await db.query('select permissions,active from public.site_members where user_id=$1',[inactive])).rows[0],{permissions:['profile'],active:false});
+  assert.deepEqual((await db.query('select permissions from public.site_members where user_id=$1',[viewer])).rows[0].permissions,['reports','website']);
+  await user(viewer);assert.equal((await db.query("select public.has_site_permission('website') as allowed")).rows[0].allowed,true);
+  // Reapplying earlier migrations must continue accepting Sites.
+  await db.exec('reset role');
+  for(const file of ['access.sql','access-users.sql'])await db.exec(fs.readFileSync(path.join(__dirname,'../supabase',file),'utf8'));
+  await user(native);await db.query('select public.update_site_member($1,$2,$3)',[editor,['website'],true]);
+  await user(editor);revision=(await db.query('select updated_at::text as revision from public.site_content')).rows[0].revision;
+  const teamSite=await db.query('select public.save_site_sections($1,$2) as result',[{website:{enabled:true,name:'Team site'}},revision]);
+  assert.equal(teamSite.rows[0].result.payload.website.name,'Team site');assert.equal(teamSite.rows[0].result.payload.profile.name,'Allowed');
+  await assert.rejects(db.query('select public.save_site_sections($1,$2)',[{website:{name:'Stale'}},revision]),/Content changed/);
+  for(const patch of [{profile:{name:'Blocked'}},{website:{name:'Mixed'},stays:[]},{permissions:['users']}])await assert.rejects(db.query('select public.save_site_sections($1,$2)',[patch,teamSite.rows[0].result.updated_at]),/Section access denied/);
+  await db.query('insert into storage.objects(bucket_id,name) values($1,$2)',['site-images','images/website/team.png']);
+  await assert.rejects(db.query('insert into storage.objects(bucket_id,name) values($1,$2)',['site-images','images/profile/blocked.png']),/row-level security/);
+  for(const [permissions,active] of [[['website'],false],[['profile'],true]]){
+   await user(native);await db.query('select public.update_site_member($1,$2,$3)',[editor,permissions,active]);
+   await user(editor);assert.equal((await db.query("select public.has_site_permission('website') as allowed")).rows[0].allowed,false);
+   await assert.rejects(db.query('select public.save_site_sections($1,$2)',[{website:{name:'Revoked'}},teamSite.rows[0].result.updated_at]),/Section access denied/);
+   await assert.rejects(db.query('insert into storage.objects(bucket_id,name) values($1,$2)',['site-images','images/website/revoked.png']),/row-level security/);
+  }
  }finally{await db.close();}
 });

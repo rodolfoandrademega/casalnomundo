@@ -4,6 +4,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from datetime import date
 from pathlib import Path
 import json
+import base64
 import os
 import threading
 import uuid
@@ -31,6 +32,20 @@ def read_analytics():
         return {"visits": {}, "clicks": {}, "locations": {}}
 
 
+def public_config():
+    key = os.environ.get("SUPABASE_PUBLISHABLE_KEY", "")
+    allowed = key.startswith("sb_publishable_") and len(key) > len("sb_publishable_")
+    if key.startswith("eyJ"):
+        try:
+            payload = key.split(".")[1]
+            claims = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
+            allowed = isinstance(claims, dict) and claims.get("role") == "anon"
+        except (ValueError, IndexError, UnicodeDecodeError):
+            allowed = False
+    return {"supabaseUrl": os.environ.get("SUPABASE_URL", "") if allowed else "",
+            "supabasePublishableKey": key if allowed else ""}
+
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
@@ -38,6 +53,51 @@ class Handler(SimpleHTTPRequestHandler):
     def log_message(self, *_args):
         # Do not write visitor IP addresses to the server log.
         pass
+
+    def end_headers(self):
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Content-Security-Policy", "frame-ancestors 'none'; object-src 'none'; base-uri 'self'")
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
+    def send_head(self):
+        # SimpleHTTPRequestHandler otherwise exposes dotfiles, SQL and directories.
+        route = unquote(urlparse(self.path).path)
+        parts = Path(route.lstrip("/")).parts
+        target = (ROOT / route.lstrip("/")).resolve()
+        try:
+            resolved_parts = target.relative_to(ROOT.resolve()).parts
+        except ValueError:
+            self.send_error(404)
+            return None
+        private = {"api", "lib", "supabase", "tests", "node_modules"}
+        extensions = {".html", ".js", ".css", ".webmanifest", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".mp4", ".webm"}
+        if (any(part.startswith(".") for part in (*parts, *resolved_parts))
+                or any(part in private for part in (*parts, *resolved_parts))
+                or (route != "/" and (not target.is_file() or
+                    (target.suffix.lower() not in extensions and route != "/conteudo.json" and not (parts and parts[0] == "assets" and target.suffix == ".json"))))):
+            self.send_error(404)
+            return None
+        return super().send_head()
+
+    def list_directory(self, _path):
+        self.send_error(404)
+        return None
+
+    def allow_local_write(self):
+        if os.environ.get("SUPABASE_URL") or os.environ.get("SUPABASE_PUBLISHABLE_KEY"):
+            self.send_json({"error": "use authenticated Supabase endpoints"}, 403)
+            return False
+        host = self.headers.get("Host", "")
+        origin = urlparse(self.headers.get("Origin", ""))
+        if (urlparse("//" + host).hostname not in {"localhost", "127.0.0.1", "::1"}
+                or origin.scheme not in {"http", "https"} or origin.netloc != host
+                or self.headers.get("Sec-Fetch-Site") == "cross-site"):
+            self.send_json({"error": "invalid origin"}, 403)
+            return False
+        return True
 
     def send_json(self, payload, status=200):
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -65,15 +125,16 @@ class Handler(SimpleHTTPRequestHandler):
             self.path = "/site.html"
             super().do_GET()
             return
+        if route in ("/redefinir-senha", "/redefinir-senha/"):
+            self.path = "/redefinir-senha.html"
+            super().do_GET()
+            return
         if route == "/admin":
             self.path = "/painel.html"
             super().do_GET()
             return
         if route == "/api/config":
-            self.send_json({
-                "supabaseUrl": os.environ.get("SUPABASE_URL", ""),
-                "supabasePublishableKey": os.environ.get("SUPABASE_PUBLISHABLE_KEY", ""),
-            })
+            self.send_json(public_config())
             return
         if route == "/api/content":
             try:
@@ -82,6 +143,9 @@ class Handler(SimpleHTTPRequestHandler):
                 self.send_json({"error": "content unavailable"}, 500)
             return
         if route == "/api/analytics":
+            if os.environ.get("SUPABASE_URL") or os.environ.get("SUPABASE_PUBLISHABLE_KEY"):
+                self.send_json({"error": "use authenticated Supabase reports"}, 403)
+                return
             with LOCK:
                 data = read_analytics()
             clicks = data.get("clicks", {})
@@ -104,12 +168,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def upload_image(self, video=False):
         # This fallback is available only without Supabase on the loopback server.
-        if os.environ.get("SUPABASE_URL") and os.environ.get("SUPABASE_PUBLISHABLE_KEY"):
-            self.send_json({"error": "use authenticated Supabase storage"}, 403)
-            return
-        origin = self.headers.get("Origin")
-        if origin and urlparse(origin).netloc != self.headers.get("Host"):
-            self.send_json({"error": "invalid origin"}, 403)
+        if not self.allow_local_write():
             return
         try:
             size = int(self.headers.get("Content-Length", "0"))
@@ -155,6 +214,8 @@ class Handler(SimpleHTTPRequestHandler):
             return
         try:
             payload = self.read_body(4_000)
+            if not isinstance(payload, dict):
+                raise ValueError("invalid payload")
         except (ValueError, json.JSONDecodeError, UnicodeDecodeError):
             self.send_json({"error": "invalid request"}, 400)
             return
@@ -215,6 +276,8 @@ class Handler(SimpleHTTPRequestHandler):
     def do_PUT(self):
         if urlparse(self.path).path != "/api/content":
             self.send_json({"error": "not found"}, 404)
+            return
+        if not self.allow_local_write():
             return
         try:
             content = self.read_body(2_000_000)

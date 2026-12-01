@@ -1,4 +1,5 @@
 (() => {
+  if(window.CNM_AUTH_RECOVERY_REDIRECT)return;
   window.CNM_SUPABASE_READY = (async () => {
     try {
       const response = await fetch('/api/config', {cache:'no-store'});

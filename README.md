@@ -2,6 +2,34 @@
 
 Link page estática com painel de edição e relatórios. Em produção, o conteúdo, o login administrativo e os eventos de analytics usam Supabase. A Vercel serve os arquivos estáticos e `/api/config`.
 
+## Recuperação de acesso
+
+O acesso nativo é o vínculo do usuário autenticado em `public.site_admins`, não uma senha fixa no código. Alterar a senha não muda esse vínculo. Se o login falhar, confira primeiro a disponibilidade do projeto e se `SUPABASE_URL` e a chave publicável na Vercel pertencem ao projeto correto. Uma resposta DNS `NXDOMAIN` do endereço configurado impede login e recuperação; confirme o estado do projeto no painel Supabase antes de trocar configurações. A mensagem de credenciais inválidas, sozinha, não comprova alteração de senha. A confirmação de alterações exige consultar os registros de autenticação do Supabase.
+
+Caso a senha seja aceita mas o painel negue acesso, confira no SQL Editor se o ID atual da conta está em `site_admins`; recriar uma conta com o mesmo e-mail gera outro ID. O procedimento de associação administrativa está em **Configuração do Supabase**. Não recrie contas nem conceda acesso a outras pessoas para tentar corrigir uma falha de login.
+
+Em **Admin → Esqueci minha senha**, informe o e-mail cadastrado para solicitar o link. A página `/redefinir-senha` permite cadastrar e confirmar uma nova senha de 12 a 128 caracteres após validar o link com o Supabase. A redefinição não altera permissões nativas ou de membros. A sessão temporária não é persistida no navegador; a senha deve ser escolhida diretamente pela pessoa na página e nunca enviada pelo chat. Após atualizar a senha, a página solicita a revogação global dos tokens de renovação; tokens de acesso já emitidos podem continuar válidos até expirar. Se a revogação falhar, há um aviso. Depois de atualizar, entre novamente pelo painel.
+
+Senhas não são gravadas em conteúdo, arquivos de configuração, logs ou relatórios pelo aplicativo. Os campos de senha são esvaziados após as tentativas de login e cadastro. O login comum mantém a sessão do Supabase no navegador; use **Sair** em dispositivos compartilhados. Registros de auditoria do provedor e do painel são preservados para investigação.
+
+O servidor local bloqueia dotfiles, arquivos internos, listagem de pastas e arquivos fora da raiz, inclusive via links simbólicos. A gravação local e os uploads exigem origem local correspondente e ficam bloqueados quando o Supabase está configurado. A rota de recuperação também funciona no servidor Python. `.vercelignore` exclui configurações locais, SQL e testes de novos deploys. `/api/config` recusa chaves `secret` e JWTs com papel diferente de `anon`, para evitar exposição caso uma chave de servidor seja colocada na variável pública por engano. Essas proteções entram em produção somente após um novo deploy.
+
+Configure o endereço de produção e `/redefinir-senha` em **Authentication → URL Configuration** no Supabase para o redirecionamento dos e-mails. As páginas públicas e o painel encaminham respostas de recuperação para essa tela caso o provedor retorne à página inicial. Links expirados permitem solicitar uma nova mensagem. A entrega depende do serviço de e-mail configurado no Supabase.
+
+Verificação: `JSDOM_MODULE=/caminho/node_modules/jsdom node --test tests/password-recovery.test.cjs`.
+
+## Tutorial opcional do Site
+
+Em **Admin → Site**, escolha **Iniciar configuração guiada** ou **Usar o editor por conta própria**. O assistente organiza o trabalho em sete etapas: identidade, capa, história e contato, categorias, indicações, experiência do visitante e publicação. Os formulários originais aparecem dentro de cada etapa, com orientações e exemplos de preenchimento. Cores, fontes e formato da capa ficam em uma área opcional; as indicações podem ser trabalhadas uma categoria por vez. **Continuar no editor completo** ou **Pausar** restaura os formulários, preservando o rascunho.
+
+O progresso das cinco primeiras etapas acompanha os dados presentes no rascunho. Navegar ou clicar em **Continuar** não marca campos ausentes como preenchidos. A prévia tem uma conferência manual de navegação, contatos e celular; a última etapa registra a revisão das informações. Novas edições no conteúdo invalidam essas confirmações manuais para uma nova conferência. Dados preenchidos não são garantia de correção, disponibilidade ou funcionamento dos links.
+
+A revisão final mostra pendências com atalhos para a etapa correspondente, considerando categorias visíveis e indicações disponíveis nas datas de Recife. Avisa sobre exemplos ativos, dados incompletos e prévias demonstrativas do acervo. **Salvar site** usa o mesmo fluxo e permissões do editor. **Encerrar orientação** apenas fecha o guia. A chave **Publicar o site em /site** determina se o conteúdo salvo fica disponível ao público.
+
+O progresso fica somente neste navegador, separado por conta ou pelo modo local, e não faz parte do conteúdo compartilhado. O assistente continua funcionando em memória quando o armazenamento está indisponível. Progresso da versão anterior é migrado sem transformar antigas marcações manuais em verificação de campos. O guia exige acesso à seção Site e não precisa de SQL adicional.
+
+Verificação: `JSDOM_MODULE=/caminho/node_modules/jsdom node --test tests/website-tutorial.test.cjs tests/website.test.cjs tests/panel-mobile.test.cjs`.
+
 ## Editor de Site
 
 O menu **Site** abre um editor exclusivo dos acessos nativos. Outros membros veem **Em breve**, com a opção desativada; a função `save_site_sections` também bloqueia a gravação de `website` por não nativos no banco. Não foi criada uma permissão delegável para esta etapa.
@@ -141,7 +169,7 @@ Para ativar:
 3. Faça um novo deploy após configurar a variável. O endpoint Node `/api/users` só funciona na Vercel (ou em `vercel dev`); o servidor Python oferece a prévia do painel e edição local, sem provisionar contas.
 4. Entre com um acesso nativo e abra **Usuários e permissões**. Preencha nome, e-mail e senha inicial (12–128 caracteres), escolha as seções e clique em **Criar cadastro**. Não há cadastro público nem envio de e-mail automático. A sessão do administrador é preservada.
 
-Permissões disponíveis: Perfil, Hospedagens, Destinos, Produtos, Destaques, Redes e contato, Relatórios e Criar usuários. As seções de conteúdo permitem edição e upload de imagens na seção correspondente; Relatórios libera a visão geral e os relatórios, sem edição. Importar/exportar JSON e alterar ou desativar acessos existentes são exclusivos dos nativos. A permissão **Criar usuários** pode ser liberada por um nativo: ela permite cadastrar novas contas apenas com as seções que o criador já tem, sem conceder a própria permissão de criar usuários. Para suspender um cadastro, desmarque **Acesso ativo** e salve suas permissões. Cadastros existentes no Supabase sem acesso ao painel aparecem na lista e podem receber permissões por um nativo.
+Permissões disponíveis: Perfil, Hospedagens, Destinos, Produtos, Destaques, Redes e contato, Sites, Relatórios e Criar usuários. As seções de conteúdo permitem edição e upload de imagens na seção correspondente; Relatórios libera a visão geral e os relatórios, sem edição. Importar/exportar JSON e alterar ou desativar acessos existentes são exclusivos dos nativos. A permissão **Criar usuários** pode ser liberada por um nativo: ela permite cadastrar novas contas apenas com as seções que o criador já tem, sem conceder a própria permissão de criar usuários. Para suspender um cadastro, desmarque **Acesso ativo** e salve suas permissões. Cadastros existentes no Supabase sem acesso ao painel aparecem na lista e podem receber permissões por um nativo.
 
 As regras são aplicadas no PostgreSQL: usuários limitados não podem escrever diretamente em `site_content`, modificar `site_members` ou promover-se a nativos. A função `save_site_sections` valida cada seção e sua versão antes de mesclar as alterações. A revogação bloqueia novas gravações, leituras de relatórios e uploads, mesmo se uma tela antiga continuar aberta. Imagens publicadas e conteúdo público do site continuam públicos.
 
@@ -199,7 +227,7 @@ Os vídeos usam o bucket público `site-videos`, separado das imagens (que conti
 
 O bucket já está configurado nesta instalação. Para um projeto novo, execute opcionalmente [`supabase/videos.sql`](supabase/videos.sql), mantendo a mesma `SUPABASE_SECRET_KEY` de servidor usada pelo cadastro. O endpoint de assinatura funciona na Vercel/`vercel dev`; sem Supabase, o servidor Python oferece upload local de vídeo em `/api/media`. Arquivos locais continuam ignorados pelo Git e pela Vercel.
 
-O link ao lado de **Sair** agora se chama **Visitar MegaBio** e continua apontando à página pública atual.
+No menu lateral do painel, **Visitar MegaBio** abre a página pública e **Sair** encerra o acesso ao painel.
 
 Testes específicos:
 
@@ -212,11 +240,11 @@ A validação de DOM de prévia, título independente, restauração de paleta e
 
 ## Identidade do site de viagens
 
-O **Admin → Site**, exclusivo dos nativos, oferece a identidade branca, laranja e preta, com capa fotográfica, busca e categorias de viagens. Na primeira abertura de um site da versão anterior, prepara um **rascunho** com as indicações existentes da MegaBio e as categorias de passeios, lugares, combos, gastronomia e lojas. Não ativa a publicação automaticamente. Cadastros importados com links inválidos ficam desativados para revisão; links e imagens inválidos não são propagados.
+O **Admin → Site**, disponível aos nativos e às contas ativas com a permissão **Sites**, oferece a identidade branca, laranja e preta, com capa fotográfica, busca e categorias de viagens. Na primeira abertura de um site da versão anterior, prepara um **rascunho** com as indicações existentes da MegaBio e as categorias de passeios, lugares, combos, gastronomia e lojas. Não ativa a publicação automaticamente. Cadastros importados com links inválidos ficam desativados para revisão; links e imagens inválidos não são propagados.
 
 As opções de aparência são independentes da MegaBio: destaque, fundo, texto, cards, fundo do acervo, fonte dos títulos, capa panorâmica ou dividida e altura da capa. **Restaurar identidade branca, laranja e preta** altera somente a aparência, preservando textos e indicações. Tudo é persistido no campo `website` pelo fluxo de salvamento existente; não há nova migração SQL.
 
-**Prévia interativa** guarda temporariamente o rascunho público neste navegador por 15 minutos. `/site?preview=1` só o utiliza após confirmar o administrador nativo, e mantém `noindex`. Visitantes veem apenas o conteúdo salvo/publicado. O rascunho temporário é removido ao sair da sessão. Use **Salvar site** para persistir e **Publicar o site em /site** para torná-lo público. O acervo mantém originais privados e vendas desativadas.
+**Prévia interativa** guarda temporariamente o rascunho público neste navegador por 15 minutos. `/site?preview=1` só o utiliza após confirmar a permissão **Sites** no servidor, e mantém `noindex`. Visitantes veem apenas o conteúdo salvo/publicado. O rascunho temporário é removido ao sair da sessão. Use **Salvar site** para persistir e **Publicar o site em /site** para torná-lo público. O acervo mantém originais privados e vendas desativadas.
 
 ## Logo e instalação como aplicativo
 
@@ -232,7 +260,7 @@ Em **Visão geral** ou **Relatórios**, acessos nativos conectados ao Supabase p
 
 `POST /api/reset-reports` exige JWT válido e confirma `is_site_admin` com o token do próprio usuário antes de usar a chave de servidor. O alvo é fixo (`site_events`) e o limite de data é definido no servidor. Havendo a tabela `site_activity`, registra o autor da limpeza. Usa a mesma `SUPABASE_SECRET_KEY`/`SUPABASE_SERVICE_ROLE_KEY` de servidor dos cadastros, sem nova migração SQL. Uma falha de conexão após enviar a solicitação pode deixar o resultado incerto: atualize o relatório antes de repetir.
 
-O botão **Instalar app** foi removido da MegaBio. No painel e no site, recebeu área de toque e contraste maiores no mobile. Os manifests e a instalação pelo menu do navegador permanecem disponíveis.
+O botão **Instalar app** foi removido da MegaBio. No painel, **Instalar app** fica no menu lateral, inclusive no celular. No site, a opção fica no rodapé. Os manifests e a instalação pelo menu do navegador permanecem disponíveis.
 
 ## Visibilidade dos itens e tema do painel
 
@@ -241,3 +269,40 @@ As listas de Hospedagens, Destinos, Produtos, Destaques e Redes mostram o status
 A página pública omite itens com `active: false`, inclusive imagens, links e registros de exibição desses itens. Se a seção ficar sem itens visíveis, seu título e atalho de navegação também são ocultados. A ação não apaga dados históricos de relatórios. O Site mantém seu controle independente de ofertas ativas, já disponível no editor. Não há migração SQL adicional.
 
 **Tema escuro** fica no rodapé do menu lateral. É uma preferência local do painel, salva em `cnm.panelTheme.v1` e sincronizada entre abas deste navegador. Inclui formulários, listas, relatórios e diálogos. As cores publicadas da MegaBio e do Site e suas prévias continuam independentes dessa preferência.
+
+Nas listas da MegaBio (hospedagens, destinos, produtos, destaques e redes), nas lojas de cada produto e nas indicações do site, o campo **Telefone / WhatsApp** aceita número com código do país e DDD, por exemplo `+55 (83) 98209-1244`. Na MegaBio, o número não é exibido: o card ou botão abre o WhatsApp quando esse destino está selecionado. Nas indicações do site completo, o telefone continua como contato clicável. Em **Destino do botão**, escolha **Link** para abrir o endereço cadastrado ou **WhatsApp** para abrir uma conversa com o número informado. É possível manter o link e o telefone preenchidos e alternar o destino sem apagar os dados. As configurações antigas continuam usando seus links. Não é necessária migração SQL: os campos ficam no conteúdo JSON existente.
+
+## Portal completo de viagens
+
+O site em `/site` usa navegação por páginas: início, destinos, hospedagens, experiências, roteiros, diário, acervo e sobre. Os links `?pagina=destinos`, `?pagina=hospedagens`, `?pagina=experiencias`, `?pagina=roteiros`, `?pagina=diario`, `?pagina=acervo` e `?pagina=sobre` podem ser compartilhados diretamente; a busca inicial abre `?pagina=explorar&q=...`. Há busca textual com acentos normalizados, filtro por localização, categorias de experiências, ordenação, roteiros dia a dia, artigos completos, FAQ e filtros de fotografia/vídeo.
+
+`website-starter.js` prepara 39 indicações em oito seções e oito prévias de demonstração para a instalação inicialmente vazia. Os estabelecimentos fictícios e valores ilustrativos aparecem identificados e não recebem reservas. Os destinos e roteiros usam informações editoriais de planejamento; fontes institucionais aparecem nos detalhes quando disponíveis. As fotografias são ilustrativas, não necessariamente retratam os locais citados, e os dois clipes demonstrativos de seis segundos foram produzidos a partir dessas imagens.
+
+No primeiro carregamento, o portal público e o editor **Admin → Site** utilizam essa base inicial. **Salvar site** persiste os cadastros no conteúdo existente do Supabase. O marcador `starterVersion: 1` impede que itens ocultados ou removidos voltem a ser incluídos após a configuração manual. As seções existentes com conteúdo são preservadas na preparação inicial. A opção de publicação desativada após esse primeiro salvamento é respeitada; nenhuma migração SQL é necessária.
+
+No editor, cada indicação permite alterar o texto, foto, destino do botão, preço, identificação de exemplo, artigo e sequência de dias. As prévias demonstrativas do portal têm controles próprios no bloco Acervo do Site. Originais privados continuam exclusivamente em **Acervo autoral**: não coloque arquivos que pretende vender nas prévias públicas demonstrativas. As prévias reais retornadas por `/api/premium-catalog` aparecem separadamente no acervo, sem exposição de originais ou ativação de vendas.
+
+Fotos locais: `assets/travel/credits.json`, sob a [licença Unsplash](https://unsplash.com/license). Fontes editoriais de referência: [Turismo João Pessoa](https://turismojoaopessoa.com/categoria/Praias/), [Visit Brasil · Recife](https://www.visitbrasil.com/location/recife/), [Pipa](https://pipa.tur.br/), [Conheça Alagoas · Maragogi](https://www.conhecalagoas.com.br/destinos/maragogi/), [São Miguel dos Milagres](https://www.al.al.leg.br/municipios/sao-miguel-dos-milagres) e [Visite Natal](https://visit.natal.br/conheca/praias).
+
+Verificação do portal: `JSDOM_MODULE=/caminho/node_modules/jsdom node --test tests/website-portal.test.cjs tests/website.test.cjs tests/panel-mobile.test.cjs`.
+
+Em **Redes e contato → Editar → Ícone da rede**, escolha o símbolo do botão com prévia imediata, use **Automático pelo link** ou **Sem ícone**. A escolha é publicada com **Salvar item** e fica no JSON existente, sem migração SQL.
+
+## Experiência de conversão do Site
+
+O `/site` tem um planejador na abertura: o visitante escolhe um destino e o tipo de indicação, e chega a uma página com busca preenchida. A busca, categoria, localização e ordenação ficam no endereço, para restaurar os filtros ao voltar ou compartilhar. Os links diretos das indicações usam `ideia=<chave>` e reabrem os detalhes do mesmo registro enquanto ele estiver ativo e disponível.
+
+O coração salva ideias em **Minha viagem** (`?pagina=viagem`), sem cadastro. Os identificadores ficam no navegador em `cnm.travelIdeas.v1`, com limite de 100 ideias; itens desativados ou vencidos deixam de aparecer. Limpar os dados do navegador remove essa lista. O site mantém os favoritos em memória quando o armazenamento local está bloqueado.
+
+Indicações reais com um destino de botão válido exibem acesso direto ao link ou WhatsApp configurado. Os exemplos demonstrativos continuam identificados e não exibem ações de contato ou reserva. O contato geral aparece no cabeçalho, no fim da página e na barra fixa do celular. Os cliques nesses contatos e nas ações comerciais recebem o prefixo `site:` nos relatórios existentes; são sinais de interesse, sem confirmação de venda ou reserva. Prévias administrativas não registram esses cliques.
+
+O cliente continua editando conteúdo, links, publicação, cores e fotos em **Admin → Site**. Não há migração de banco nesta atualização. Antes de oferecer reservas, substitua os exemplos por estabelecimentos reais, com fotos, valores, condições e contatos conferidos. As vendas do acervo autoral continuam desativadas. A publicação do código usa o fluxo Vercel existente.
+
+Verificação: `JSDOM_MODULE=/caminho/node_modules/jsdom node --test tests/website-portal.test.cjs tests/website.test.cjs`.
+
+
+## Liberar Sites para os demais usuários
+
+Publique o código atualizado e execute [`supabase/access-sites.sql`](supabase/access-sites.sql) no SQL Editor do Supabase, após a configuração inicial de `access.sql`. A migração libera **Sites** para todos os membros ativos já cadastrados, preserva suas outras permissões e mantém contas inativas sem acesso. Não altera o conteúdo nem publica o site automaticamente. Reexecutar essa migração concede novamente Sites aos membros ativos que estiverem sem essa permissão.
+
+Em **Usuários e permissões**, a opção **Sites** também pode ser concedida ou revogada individualmente e selecionada para novos cadastros. Ela permite criar, editar, publicar, salvar e visualizar o rascunho do site compartilhado. Os uploads usam `images/website/`, com os mesmos formatos de imagem de cada campo. A gravação, a prévia e os uploads validam essa permissão no Supabase; removê-la ou desativar a conta bloqueia novas operações. O acervo de originais privados, importar/exportar JSON e a alteração de acessos existentes continuam exclusivos dos nativos.

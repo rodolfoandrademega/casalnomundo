@@ -106,3 +106,11 @@ test('video goes directly to storage using a signed profile upload, without expo
  };
  const url=await images.upload(mp4(),{client,admin:true,allowVideo:true,section:'profile'});assert(uploaded);assert.match(url,/site-videos/);
 });
+
+test('website images use their own permission folder while preserving the image format',async()=>{
+ let uploaded,frame;
+ const images=setup('example.com',undefined,{document:{createElement:()=>frame={getContext:()=>({fillRect(){},drawImage(){}}),toBlob(callback){callback(new Blob([Buffer.from('89504e470d0a1a0a00000000','hex')],{type:'image/png'}))}}}});
+ const client={storage:{from:()=>({upload:async(key)=>{uploaded=key;return {}},getPublicUrl:()=>({data:{publicUrl:'https://example.com/site.png'}})})}};
+ await images.upload(png(),{client,admin:true,section:'stay',storageSection:'website'});
+ assert.match(uploaded,/^images\/website\//);assert.equal(frame.width,1000);assert.equal(frame.height,1000);
+});

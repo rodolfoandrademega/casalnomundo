@@ -1,0 +1,28 @@
+{
+  "license": "https://unsplash.com/license",
+  "note": "Imagens ilustrativas de banco; não representam necessariamente o destino ou estabelecimento e não integram o acervo autoral à venda.",
+  "images": {
+    "coast": "https://images.unsplash.com/photo-1500375592092-40eb2168fd21",
+    "palms": "https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86",
+    "beach": "https://images.unsplash.com/photo-1473116763249-2faaef81ccda",
+    "tropical": "https://images.unsplash.com/photo-1519046904884-53103b34b206",
+    "island": "https://images.unsplash.com/photo-1509233725247-49e657c54213",
+    "road": "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b",
+    "hotel": "https://images.unsplash.com/photo-1566073771259-6a8506099945",
+    "room": "https://images.unsplash.com/photo-1611892440504-42a792e24d32",
+    "cabin": "https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8",
+    "pool": "https://images.unsplash.com/photo-1571896349842-33c89424de2d",
+    "breakfast": "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666",
+    "food": "https://images.unsplash.com/photo-1414235077428-338989a2e8c0",
+    "coffee": "https://images.unsplash.com/photo-1442512595331-e89e73853f31",
+    "city": "https://images.unsplash.com/photo-1516306580123-e6e52b1b7b5f",
+    "camera": "https://images.unsplash.com/photo-1516035069371-29a1b244cc32",
+    "bag": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62",
+    "sand": "https://images.unsplash.com/photo-1475924156734-496f6cac6ec1",
+    "ocean": "https://images.unsplash.com/photo-1510414842594-a61c69b5ae57"
+  },
+  "demoVideos": {
+    "ocean-film.mp4": "Clipe de demonstração de 6 segundos produzido a partir de ocean.jpg, com movimento digital.",
+    "coast-film.mp4": "Clipe de demonstração de 6 segundos produzido a partir de tropical.jpg, com movimento digital."
+  }
+}

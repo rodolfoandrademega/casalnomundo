@@ -62,7 +62,7 @@
     const url=String(value || '').trim();
     return /^(https?:\/\/|\.?\.?\/)/i.test(url) || /^[\w-]+\.(jpe?g|png|webp|gif|mp4|webm)$/i.test(url) ? url : '';
   }
-  async function upload(file, {client, admin, local=false, section=null,allowVideo=false}) {
+  async function upload(file, {client, admin, local=false, section=null,storageSection=section,allowVideo=false}) {
     await validate(file,{allowVideo});
     const video=Object.hasOwn(VIDEO_TYPES,file.type);
     if(video&&section!=='profile')throw new Error('Vídeos podem ser enviados apenas para a capa do perfil.');
@@ -78,7 +78,7 @@
         return bucket.getPublicUrl(signed.path).data.publicUrl;
       }
       file=await prepare(file,section);
-      const folder=['profile','stay','destinations','products','highlights'].includes(section)?section+'/':'';
+      const folder=['profile','stay','destinations','products','highlights','website'].includes(storageSection)?storageSection+'/':'';
       const key=`images/${folder}${crypto.randomUUID()}.${TYPES[file.type]}`;
       const bucket=client.storage.from('site-images');
       const {error}=await bucket.upload(key,file,{contentType:file.type,cacheControl:'31536000',upsert:false});

@@ -1,6 +1,6 @@
 (() => {
-  const sections={profile:'Perfil',stay:'Hospedagens',destinations:'Destinos',products:'Produtos',highlights:'Destaques',socials:'Redes e contato',reports:'Relatórios',users:'Criar usuários'};
-  const keys={profile:'profile',stays:'stay',destinations:'destinations',products:'products',highlights:'highlights',socials:'socials',contact:'socials'};
+  const sections={profile:'Perfil',stay:'Hospedagens',destinations:'Destinos',products:'Produtos',highlights:'Destaques',socials:'Redes e contato',website:'Sites',reports:'Relatórios',users:'Criar usuários'};
+  const keys={profile:'profile',stays:'stay',destinations:'destinations',products:'products',highlights:'highlights',socials:'socials',contact:'socials',website:'website'};
   function access({native=false,active=false,permissions=[]}={}) {
     const granted=new Set(active?permissions.filter(key=>Object.hasOwn(sections,key)):[]);
     const can=section=>native || (section==='overview'?granted.has('reports'):granted.has(section));

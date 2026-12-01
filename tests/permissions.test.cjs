@@ -23,3 +23,13 @@ test('Create users opens registration without native-only privileges',()=>{
  assert.equal(access({active:true,permissions:['users']}).firstView(),'users');
  assert.deepEqual(manager.patch({users:['anything'],profile:{name:'new'}},{}),{profile:{name:'new'}});
 });
+
+test('Sites permits only website edits and loses access when disabled or revoked',()=>{
+ const editor=access({active:true,permissions:['website']});
+ assert(editor.can('website'));assert.equal(editor.firstView(),'website');
+ assert(!editor.can('media'));assert(!editor.can('users'));assert(!editor.native);
+ assert.deepEqual(editor.patch({website:{enabled:true},profile:{name:'Blocked'}},{}),{website:{enabled:true}});
+ for(const restricted of [access({active:false,permissions:['website']}),access({active:true,permissions:['profile']})]){
+  assert(!restricted.can('website'));assert.deepEqual(restricted.patch({website:{enabled:true}},{}),{});
+ }
+});

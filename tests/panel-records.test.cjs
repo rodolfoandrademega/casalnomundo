@@ -3,7 +3,7 @@ function fixture({allowed=true,failDelete=false}={}){
  const {JSDOM}=require(process.env.JSDOM_MODULE),dom=new JSDOM(fs.readFileSync(path.join(__dirname,'../painel.html'),'utf8'),{runScripts:'outside-only',url:'https://example.com/admin'}),{window}=dom;
  window.structuredClone=structuredClone;window.document.body.classList.remove('auth-pending');window.document.getElementById('view-stay').classList.add('active');
  window.eval(fs.readFileSync(path.join(__dirname,'../profile-design.js'),'utf8'));
- window.eval(fs.readFileSync(path.join(__dirname,'../panel-records.js'),'utf8'));
+ window.eval(fs.readFileSync(path.join(__dirname,'../social-icons.js'),'utf8')); window.eval(fs.readFileSync(path.join(__dirname,'../contact-links.js'),'utf8'));window.eval(fs.readFileSync(path.join(__dirname,'../panel-records.js'),'utf8'));
  const data={stays:[{_id:'stay-one',title:'Hospedagem A',description:'Descrição',url:'https://example.com/a',image:''}],products:[{_id:'product-one',title:'Produto A',links:[{_id:'shop-one',label:'Loja A',url:'https://example.com/shop'}]}],destinations:[],highlights:[],socials:[]},trash=[],commits=[];
  const controller=window.CNM_RECORDS.create({main:window.document.querySelector('.main'),getData:()=>data,can:()=>allowed,isBusy:()=>false,notify(){},mediaField:()=>'',previewMedia(){},async onCommit(root,ref,item){commits.push({root,ref,item});if(ref)data[root]=data[root].map(row=>row._id===ref?item:row);else data[root].push(item);},async onDelete(root,item){if(failDelete)throw new Error('Falha segura');trash.push(structuredClone(item));data[root]=data[root].filter(row=>row._id!==item._id);}});
  controller.renderAll();return {dom,window,data,trash,commits,controller,node:id=>window.document.getElementById(id)};
@@ -64,4 +64,32 @@ test('visibility toggles preserve records and do not send items to trash',{skip:
 });
 test('item and shop visibility remain isolated drafts until the parent is saved',{skip:!enabled},async()=>{
  const f=fixture();try{f.window.document.querySelector('[data-record-edit="products"]').click();const product=f.node('record-dialog').querySelector('[data-record-active]'),shop=f.node('record-dialog').querySelector('[data-shop-key="active"]');for(const field of [product,shop]){field.checked=false;field.dispatchEvent(new f.window.Event('input',{bubbles:true}));}assert.equal(f.data.products[0].active,undefined);assert.equal(f.data.products[0].links[0].active,undefined);f.node('record-form').dispatchEvent(new f.window.Event('submit',{bubbles:true,cancelable:true}));await new Promise(setImmediate);assert.equal(f.data.products[0].active,false);assert.equal(f.data.products[0].links[0].active,false);assert.equal(f.data.products[0].links.length,1);assert.equal(f.trash.length,0);}finally{f.dom.window.close();}
+});
+
+test('WhatsApp-only records save, reject missing numbers and preserve the alternate external link',{skip:!enabled},async()=>{
+ const f=fixture();try{
+  f.window.document.querySelector('[data-record-edit="stays"]').click();
+  const edit=(key,value)=>{const input=f.node('record-dialog').querySelector(`[data-record-field="${key}"]`);input.value=value;input.dispatchEvent(new f.window.Event('input',{bubbles:true}));};
+  edit('linkType','whatsapp');edit('url','');
+  f.node('record-form').dispatchEvent(new f.window.Event('submit',{bubbles:true,cancelable:true}));await new Promise(setImmediate);assert.equal(f.commits.length,0);
+  edit('phone','+55 (83) 98209-1244');
+  f.node('record-form').dispatchEvent(new f.window.Event('submit',{bubbles:true,cancelable:true}));await new Promise(setImmediate);
+  assert.equal(f.data.stays[0].linkType,'whatsapp');assert.equal(f.data.stays[0].phone,'+55 (83) 98209-1244');assert.equal(f.data.stays[0].url,'');
+  f.window.document.querySelector('[data-record-edit="stays"]').click();edit('url','https://example.com/booking');edit('linkType','link');
+  f.node('record-form').dispatchEvent(new f.window.Event('submit',{bubbles:true,cancelable:true}));await new Promise(setImmediate);
+  assert.equal(f.data.stays[0].phone,'+55 (83) 98209-1244');assert.equal(f.data.stays[0].url,'https://example.com/booking');
+ }finally{f.dom.window.close();}
+});
+
+test('social icon selection previews, persists only on save and reopens with the selected icon',{skip:!enabled},async()=>{
+ const f=fixture();try{
+  f.data.socials=[{_id:'social-one',label:'Minha rede',url:'https://facebook.com/example'}];f.controller.render('socials');
+  f.window.document.querySelector('[data-record-edit="socials"]').click();
+  const select=f.node('record-icon');assert.equal(select.value,'auto');assert(f.node('record-dialog').querySelector('[data-social-icon="facebook"]'));
+  select.value='instagram';select.dispatchEvent(new f.window.Event('input',{bubbles:true}));
+  assert(f.node('record-dialog').querySelector('[data-social-icon="instagram"]'));assert.equal(f.data.socials[0].icon,undefined);
+  f.node('record-form').dispatchEvent(new f.window.Event('submit',{bubbles:true,cancelable:true}));await new Promise(setImmediate);
+  assert.equal(f.data.socials[0].icon,'instagram');assert(f.window.document.querySelector('#view-socials .record-thumb [data-social-icon="instagram"]'));
+  f.window.document.querySelector('[data-record-edit="socials"]').click();assert.equal(f.node('record-icon').value,'instagram');
+ }finally{f.dom.window.close();}
 });

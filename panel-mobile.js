@@ -33,7 +33,7 @@
   closeButton.addEventListener('click',()=>close());
   backdrop.addEventListener('click',()=>close());
   document.addEventListener('keydown',event=>{
-    if(!open)return;
+    if(!open||document.getElementById('app-install-dialog')?.open)return;
     if(event.key==='Escape'){event.preventDefault();close();return;}
     if(event.key!=='Tab')return;
     const items=focusableItems(),first=items[0],last=items[items.length-1];

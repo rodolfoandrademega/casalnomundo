@@ -4,14 +4,14 @@ create table if not exists public.site_members (
   user_id uuid primary key references auth.users(id) on delete cascade,
   name text not null check (char_length(name) between 1 and 100),
   permissions text[] not null default '{}'
-    check (permissions <@ array['profile','stay','destinations','products','highlights','socials','reports','users']::text[]),
+    check (permissions <@ array['profile','stay','destinations','products','highlights','socials','reports','users','website']::text[]),
   active boolean not null default true,
   created_at timestamptz not null default now()
 );
 -- Keep existing installations aligned when this migration is reapplied.
 alter table public.site_members drop constraint if exists site_members_permissions_check;
 alter table public.site_members add constraint site_members_permissions_check
-  check (permissions <@ array['profile','stay','destinations','products','highlights','socials','reports','users']::text[]);
+  check (permissions <@ array['profile','stay','destinations','products','highlights','socials','reports','users','website']::text[]);
 alter table public.site_members enable row level security;
 revoke all on public.site_members from anon, authenticated;
 grant select on public.site_members to authenticated;
@@ -49,7 +49,7 @@ begin
       when 'profile' then 'profile' when 'stays' then 'stay'
       when 'destinations' then 'destinations' when 'products' then 'products'
       when 'highlights' then 'highlights' when 'socials' then 'socials'
-      when 'contact' then 'socials' else null end;
+      when 'contact' then 'socials' when 'website' then 'website' else null end;
     if not native and (permission_name is null or not public.has_site_permission(permission_name)) then
       raise exception 'Section access denied' using errcode = '42501';
     end if;
@@ -123,7 +123,7 @@ create policy "Permitted members can upload images" on storage.objects
   for insert to authenticated with check (
     bucket_id = 'site-images' and (storage.foldername(name))[1] = 'images'
     and (public.is_site_admin() or (
-      (storage.foldername(name))[2] = any(array['profile','stay','destinations','products','highlights'])
+      (storage.foldername(name))[2] = any(array['profile','stay','destinations','products','highlights','website'])
       and public.has_site_permission((storage.foldername(name))[2])
     ))
   );

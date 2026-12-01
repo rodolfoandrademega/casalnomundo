@@ -28,6 +28,24 @@ test('mobile drawer blocks background interaction, closes with Escape and restor
   assert.equal(window.document.activeElement,node('mobile-menu-toggle'));
  }finally{dom.window.close();}
 });
+test('the shared panel actions live in the sidebar and are available in the mobile menu',{skip:!enabled},()=>{
+ const {dom,window,node}=fixture();try{
+  assert.equal(window.document.querySelector('.workspace-bar'),null);
+  assert.equal(node('main-content').querySelector('[data-install-app],.site-link,#logout-button'),null);
+  node('logout-button').hidden=false;
+  node('mobile-menu-toggle').click();
+  const actions=node('panel-sidebar').querySelector('.sidebar-actions');
+  assert.match(actions.querySelector('[data-install-app]').textContent,/Instalar app/);
+  assert.match(actions.querySelector('a[href="/"]').textContent,/Visitar MegaBio/);
+  assert.match(actions.querySelector('#logout-button:not([hidden])').textContent,/Sair/);
+  const dialog=window.document.createElement('dialog');
+  dialog.id='app-install-dialog';dialog.open=true;window.document.body.append(dialog);
+  const escape=new window.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true});
+  dialog.dispatchEvent(escape);
+  assert.equal(escape.defaultPrevented,false);
+  assert.equal(node('mobile-menu-toggle').getAttribute('aria-expanded'),'true');
+ }finally{dom.window.close();}
+});
 test('section selection closes the menu and moves focus to the selected page',{skip:!enabled},()=>{
  const {dom,window,node}=fixture();try{
   node('mobile-menu-toggle').click();window.CNM_MOBILE.sectionChanged('Destinos');
@@ -69,7 +87,8 @@ test('backdrop closes the drawer and JSON actions collapse after selection',{ski
 async function panelSession(options){
  const result=fixture(),{window}=result;const analyticsReads=[];result.analyticsReads=analyticsReads;
  window.structuredClone=structuredClone;window.fetch=async()=>({ok:false});
- for(const file of ['defaults.js','permissions.js','image-upload.js','profile-design.js','megabio-analytics.js','website-model.js','premium-preview.js','premium-editor.js','website-editor.js','panel-records.js','native-center.js','report-reset.js'])window.eval(fs.readFileSync(path.join(__dirname,'..',file),'utf8'));
+ for(const file of ['social-icons.js','contact-links.js','defaults.js','permissions.js','image-upload.js','profile-design.js','megabio-analytics.js','website-model.js','premium-preview.js','premium-editor.js','website-tutorial.js','website-editor.js','panel-records.js','native-center.js','report-reset.js'])window.eval(fs.readFileSync(path.join(__dirname,'..',file),'utf8'));
+ delete window.CNM_DEFAULT_DATA.website; // Legacy editor fixtures intentionally start before the portal starter.
  window.CNM_USERS={mount:async()=>{}};
  if(options.mapError)window.L={map(){throw new Error('Map container is not measurable');}};
  window.CNM_SUPABASE_CLIENT={rpc:(name,args)=>({then(resolve){return Promise.resolve(options.rpc?options.rpc(name,args):{error:{code:'PGRST202'}}).then(resolve)}}),auth:{getSession:async()=>({data:{session:{user:{id:'test-id'}}}})},from(table){return {
@@ -157,7 +176,6 @@ test('profile keeps browser title independent and restores only colors',{skip:!e
   const mode=window.document.querySelector('[name="cover-type"][value="video"]');mode.checked=true;mode.dispatchEvent(new window.Event('input',{bubbles:true}));
   assert.equal(window.document.querySelector('[data-video-field]').hidden,false);
   assert.equal(window.document.querySelector('[data-upload-path="profile.video"]').accept,'video/mp4,video/webm');
-  assert.match(window.document.querySelector('.site-link').textContent,/Visitar MegaBio/);
  }finally{dom.window.close();}
 });
 
@@ -179,7 +197,7 @@ test('saving one list item preserves unrelated profile drafts and sends only tha
 });
 
 test('profile section switches save booleans and custom headings without removing collection items',{skip:!enabled},async()=>{
- const original=JSON.parse(fs.readFileSync(path.join(__dirname,'../conteudo.json'),'utf8')),patches=[];
+ const original=JSON.parse(fs.readFileSync(path.join(__dirname,'../conteudo.json'),'utf8')),patches=[];delete original.website;
  const {dom,window,node}=await panelSession({permissions:['profile'],content:original,rpc(name,args){
   if(name==='save_site_sections'){patches.push(args.patch);return {data:{payload:{...original,...args.patch},updated_at:'2026-11-09T12:00:00Z'}};}
   return {data:null};
@@ -201,12 +219,12 @@ test('global button controls are removed while profile and highlight editors rem
  }finally{dom.window.close();}
 });
 
-test('Site is native-only while delegated accounts see a disabled Em breve menu item',{skip:!enabled},async()=>{
- let f=await panelSession({permissions:['profile','users']});try{assert.equal(f.node('website-menu').hidden,false);assert.equal(f.node('website-menu').disabled,true);assert.match(f.node('website-menu').textContent,/Em breve/);f.node('website-menu').click();assert.notEqual(f.node('page-title').textContent,'Site');assert.equal(f.node('view-website').textContent,'');}finally{f.dom.window.close();}
- f=await panelSession({native:true});try{assert.equal(f.node('website-menu').disabled,false);f.node('website-menu').click();assert.equal(f.node('page-title').textContent,'Site');f.window.document.querySelector('[data-website-create]').click();assert(f.node('website-preview'));assert(f.window.document.querySelector('[data-website-add-section]'));}finally{f.dom.window.close();}
+test('Site menu follows the Sites permission for native and delegated accounts',{skip:!enabled},async()=>{
+ let f=await panelSession({permissions:['profile','users']});try{assert.equal(f.node('website-menu').hidden,false);assert.equal(f.node('website-menu').disabled,true);assert.match(f.node('website-menu').textContent,/Sem acesso/);f.node('website-menu').click();assert.notEqual(f.node('page-title').textContent,'Site');assert.equal(f.node('view-website').textContent,'');}finally{f.dom.window.close();}
+ for(const options of [{native:true},{permissions:['profile','website']}]){f=await panelSession(options);try{assert.equal(f.node('website-menu').disabled,false);f.node('website-menu').click();assert.equal(f.node('page-title').textContent,'Site');f.window.document.querySelector('[data-website-create]').click();assert(f.node('website-preview'));assert(f.window.document.querySelector('[data-website-add-section]'));assert.equal(!!f.window.document.querySelector('[data-website-media]'),!!options.native);}finally{f.dom.window.close();}}
 });
 test('native site edits save only the website and preserve unrelated MegaBio drafts',{skip:!enabled},async()=>{
- const original=JSON.parse(fs.readFileSync(path.join(__dirname,'../conteudo.json'),'utf8')),patches=[];
+ const original=JSON.parse(fs.readFileSync(path.join(__dirname,'../conteudo.json'),'utf8')),patches=[];delete original.website;
  const f=await panelSession({native:true,content:original,rpc(name,args){if(name==='save_site_sections'){patches.push(args.patch);return {data:{payload:{...original,...args.patch},updated_at:'2026-11-10T15:00:00Z'}};}return {data:null};}});try{
   const input=f.node('field-profile.name');input.value='Rascunho MegaBio';input.dispatchEvent(new f.window.Event('input',{bubbles:true}));f.node('website-menu').click();f.window.document.querySelector('[data-website-create]').click();const title=f.window.document.querySelector('[data-website-path="heroTitle"]');title.value='Meu novo site';title.dispatchEvent(new f.window.Event('input',{bubbles:true}));f.window.document.querySelector('[data-website-save]').click();await new Promise(setImmediate);
   assert.equal(patches.length,1);assert.deepEqual(Object.keys(patches[0]),['website']);assert.equal(patches[0].website.heroTitle,'Meu novo site');assert.equal(patches[0].website.enabled,false);assert.equal(f.node('field-profile.name').value,'Rascunho MegaBio');assert.equal(f.node('save-status').textContent,'Alterações não salvas');
@@ -214,7 +232,7 @@ test('native site edits save only the website and preserve unrelated MegaBio dra
 });
 
 test('native builder adds and archives offers with section-specific image uploads and publication controls',{skip:!enabled},async()=>{
- const original=JSON.parse(fs.readFileSync(path.join(__dirname,'../conteudo.json'),'utf8')),patches=[];
+ const original=JSON.parse(fs.readFileSync(path.join(__dirname,'../conteudo.json'),'utf8')),patches=[];delete original.website;
  const f=await panelSession({native:true,content:original,rpc(name,args){if(name==='save_site_sections'){patches.push(args.patch);return {data:{payload:{...original,...args.patch},updated_at:'2026-11-10T16:00:00Z'}};}return {data:null};}});try{
   f.node('website-menu').click();f.window.document.querySelector('[data-website-create]').click();f.window.document.querySelector('[data-website-add-offer="0"]').click();
   const set=(path,value)=>{const input=f.window.document.querySelector('[data-website-path="'+path+'"]');if(input.type==='checkbox')input.checked=value;else input.value=value;input.dispatchEvent(new f.window.Event('input',{bubbles:true}));};
@@ -254,4 +272,38 @@ test('menu pages use one page heading while retaining filters and content action
 test('report reset controls are exclusive to connected native accounts and MegaBio has no install button',{skip:!enabled},async()=>{
  for(const native of [false,true]){const f=await panelSession({native,permissions:['reports']});try{assert.equal(f.window.document.querySelectorAll('[data-reset-reports]').length,2);for(const button of f.window.document.querySelectorAll('[data-reset-reports]'))assert.equal(button.hidden,!native);}finally{f.dom.window.close();}}
  const {JSDOM}=require(process.env.JSDOM_MODULE),d=new JSDOM(fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'));try{assert.equal(d.window.document.querySelector('[data-install-app]'),null);}finally{d.window.close();}
+});
+
+test('Sites-only member edits, uploads and saves the website without MegaBio or private media privileges',{skip:!enabled},async()=>{
+ const original=JSON.parse(fs.readFileSync(path.join(__dirname,'../conteudo.json'),'utf8')),patches=[],uploads=[];delete original.website;
+ const f=await panelSession({permissions:['website'],content:original,rpc(name,args){if(name==='save_site_sections'){patches.push(args.patch);return {data:{payload:{...original,...args.patch},updated_at:'2026-11-24T18:00:00Z'}};}return {data:null};}});try{
+  const q=selector=>f.window.document.querySelector(selector);
+  assert.equal(f.node('page-title').textContent,'Site');assert.equal(f.node('save-button').hidden,false);
+  assert.equal(f.node('import-button').hidden,true);assert.equal(f.node('export-button').hidden,true);
+  q('[data-website-create]').click();assert.equal(q('[data-website-media]'),null);
+  const title=q('[data-website-path="heroTitle"]');title.value='Site da equipe';title.dispatchEvent(new f.window.Event('input',{bubbles:true}));
+  const image=q('[data-upload-path="website.heroImage"]');
+  f.window.CNM_IMAGES.upload=async(file,options)=>{uploads.push(options);return 'https://example.com/team.png';};
+  Object.defineProperty(image,'files',{value:[new f.window.File(['image'],'team.png',{type:'image/png'})]});
+  image.dispatchEvent(new f.window.Event('change',{bubbles:true}));await new Promise(setImmediate);
+  assert.equal(uploads.length,1);assert.equal(uploads[0].admin,true);assert.equal(uploads[0].storageSection,'website');assert.equal(uploads[0].section,'profile');
+  q('[data-website-save]').click();await new Promise(setImmediate);
+  assert.equal(patches.length,1);assert.deepEqual(Object.keys(patches[0]),['website']);
+  assert.equal(patches[0].website.heroTitle,'Site da equipe');assert.equal(patches[0].website.heroImage,'https://example.com/team.png');
+  assert.equal(f.node('field-profile.name').value,original.profile.name);
+  assert.equal(f.node('save-status').textContent,'Tudo salvo');
+ }finally{f.dom.window.close();}
+});
+
+
+test('Sites tutorial starts optionally in the panel and retains account progress when switching views',{skip:!enabled},async()=>{
+ const {dom,window}=await panelSession({permissions:['profile','website']});try{
+  window.document.querySelector('[data-view="website"]').click();
+  assert(window.document.querySelector('[data-tutorial-action="dismiss"]'));
+  window.document.querySelector('[data-tutorial-action="start"]').click();
+  window.document.querySelector('[data-tutorial-action="next"]').click();
+  assert.equal(JSON.parse(window.localStorage.getItem('cnm.websiteTutorial.v2.test-id')).step,1);
+  window.document.querySelector('[data-view="profile"]').click();assert.equal(window.document.querySelector('[data-tutorial-action="return"]'),null);
+  window.document.querySelector('[data-view="website"]').click();assert.equal(window.document.querySelector('[aria-current="step"]').dataset.tutorialStep,'1');
+ }finally{dom.window.close();}
 });

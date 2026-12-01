@@ -36,7 +36,7 @@
         }
         await loadMembers();
       }catch(error){message.dataset.error='true';message.textContent=error.message || 'Falha na conexão. Tente novamente.';}
-      finally{busy=false;button.disabled=false;}
+      finally{if(form.matches('#create-member-form'))form.elements.password.value='';busy=false;button.disabled=false;}
     };
     await loadMembers();
   }
