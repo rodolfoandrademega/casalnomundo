@@ -3,7 +3,7 @@
   const keys={profile:'profile',stays:'stay',destinations:'destinations',products:'products',highlights:'highlights',socials:'socials',contact:'socials',website:'website'};
   function access({native=false,active=false,permissions=[]}={}) {
     const granted=new Set(active?permissions.filter(key=>Object.hasOwn(sections,key)):[]);
-    const can=section=>native || (section==='overview'?granted.has('reports'):granted.has(section));
+    const can=section=>native || (['overview','reports-general','reports-site'].includes(section)?granted.has('reports'):granted.has(section));
     return {native,can,firstView:()=>['overview',...Object.keys(sections)].find(can),
       patch(current,baseline){return Object.fromEntries(Object.entries(current).filter(([key,value])=>(native || can(keys[key])) && JSON.stringify(value)!==JSON.stringify(baseline[key])));}};
   }

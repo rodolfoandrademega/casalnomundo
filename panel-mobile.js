@@ -9,7 +9,13 @@
   const dataActions=document.getElementById('data-actions');
   const mobile=window.matchMedia('(max-width: 760px)');
   let open=false;
-  function focusableItems(){return [...sidebar.querySelectorAll('a[href],button:not(:disabled),[tabindex="0"]')].filter(el=>!el.hidden&&!el.closest('[hidden]'));}
+  function focusableItems(){
+    return [...sidebar.querySelectorAll('a[href],button:not(:disabled),summary,[tabindex="0"]')].filter(el=>{
+      if(el.closest('[hidden]'))return false;
+      const closed=el.closest('details:not([open])');
+      return !closed||closed.querySelector('summary')===el;
+    });
+  }
   function close({focusPage=false,restoreFocus=true}={}){
     const wasOpen=open;open=false;
     document.body.classList.remove('mobile-nav-open');

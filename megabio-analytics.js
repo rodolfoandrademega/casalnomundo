@@ -45,6 +45,32 @@
     const sections=data.sections||[];
     return {...data,totalVisits:count(data.totalVisits),totalClicks:count(data.totalClicks),clicks:(data.clicks||[]).map(item=>({...item,count:count(item.count)})).sort((a,b)=>b.count-a.count),sections:sections.filter(item=>!String(item.id).startsWith('view:promo_')),promotionViews:sections.filter(item=>String(item.id).startsWith('view:promo_')).map(item=>({...item,id:item.id.slice(5),count:count(item.count)})),visitsByDay:data.visitsByDay||{},locations:data.locations||[]};
   }
+  const isSiteEvent = id => typeof id === 'string' && id.startsWith('site:');
+  function splitEvents(events, truncated = false) {
+    const site = [], megabio = [];
+    for (const event of events) (isSiteEvent(event.link_id) ? site : megabio).push(event);
+    const pages = new Map();
+    for (const event of site) {
+      if (event.kind !== 'visit') continue;
+      const row = pages.get(event.link_id) || {id:event.link_id, label:event.label || 'Página do Site', count:0};
+      row.count++;
+      pages.set(event.link_id, row);
+    }
+    return {
+      megabio:{...fromEvents(megabio),truncated},
+      site:{...fromEvents(site),pages:ordered(pages),truncated}
+    };
+  }
+  function splitLocal(data) {
+    const clicks = data.clicks || [];
+    const siteClicks = clicks.filter(item => isSiteEvent(item.id));
+    const megabioClicks = clicks.filter(item => !isSiteEvent(item.id));
+    const pages = (data.sitePages || []).slice().sort((a,b) => b.count - a.count);
+    return {
+      megabio:fromLocal({...data, clicks:megabioClicks, totalClicks:megabioClicks.reduce((sum,item) => sum + count(item.count),0)}),
+      site:fromLocal({clicks:siteClicks, pages, totalVisits:pages.reduce((sum,item) => sum + count(item.count),0), totalClicks:siteClicks.reduce((sum,item) => sum + count(item.count),0)})
+    };
+  }
   function ranking(report,content,metric='views'){
     const items=new Map(catalog(content).map(item=>[item.id,{...item,views:0,clicks:0,legacy:false}]));
     for(const view of report.promotionViews||[]){const item=items.get(view.id)||{id:view.id,label:view.label,views:0,clicks:0};item.views+=count(view.count);items.set(view.id,item);}
@@ -108,6 +134,6 @@
       fail(){report=null;root.removeAttribute('aria-busy');node('refresh-overview').disabled=false;node('analytics-updated').textContent='Não foi possível atualizar';['total-visits','total-clicks','total-promo-views','traffic-total'].forEach(id=>node(id).textContent='—');node('traffic-chart').innerHTML='<p class="dashboard-empty">Dados indisponíveis. Tente atualizar novamente.</p>';node('traffic-chart').removeAttribute('aria-label');node('promotion-ranking-note').textContent='Dados indisponíveis. Atualize para tentar novamente.';node('promotion-ranking').innerHTML='<li class="dashboard-empty">Não foi possível carregar o ranking.</li>';node('assistant-title').textContent='Vamos tentar de novo';node('assistant-answer').textContent='Não consegui acessar os dados da sua MegaBio agora.';node('assistant-action').textContent='Toque em Atualizar para consultar novamente. Nenhuma recomendação será feita sem dados.';node('analytics-scope').textContent='';}
     };
   }
-  const api={promotionId,sectionForLegacy,catalog,fromEvents,fromLocal,ranking,answer,rangeStart,daysForChart,dashboard};
+  const api={promotionId,sectionForLegacy,catalog,fromEvents,fromLocal,splitEvents,splitLocal,ranking,answer,rangeStart,daysForChart,dashboard};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else window.CNM_ANALYTICS=api;
 })();

@@ -155,6 +155,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_json({
                 "totalVisits": sum(visits.values()),
                 "visitsByDay": visits,
+                "sitePages": list(data.get("site_visits", {}).values()),
                 "totalClicks": sum(item.get("count", 0) for item in clicks.values()),
                 "clicks": sorted(clicks.values(), key=lambda x: x.get("count", 0), reverse=True),
                 "sections": sorted(sections.values(), key=lambda x: x.get("count", 0), reverse=True),
@@ -225,8 +226,14 @@ class Handler(SimpleHTTPRequestHandler):
             if route == "/api/track":
                 event_type = payload.get("type")
                 if event_type == "visit":
-                    visits = data.setdefault("visits", {})
-                    visits[today] = visits.get(today, 0) + 1
+                    event_id = str(payload.get("id", ""))[:80]
+                    if event_id.startswith("site:visit:"):
+                        pages = data.setdefault("site_visits", {})
+                        page = pages.setdefault(event_id, {"id": event_id, "label": str(payload.get("label", "Página do Site"))[:120], "count": 0})
+                        page["count"] += 1
+                    else:
+                        visits = data.setdefault("visits", {})
+                        visits[today] = visits.get(today, 0) + 1
                 elif event_type == "click":
                     event_id = str(payload.get("id", ""))[:80]
                     if not event_id:

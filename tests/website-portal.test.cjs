@@ -4,7 +4,7 @@ async function page(pagina='inicio',options={}){
  const {JSDOM}=require(process.env.JSDOM_MODULE),dom=new JSDOM(fs.readFileSync(path.join(__dirname,'../site.html'),'utf8'),{url:'https://example.com/site?pagina='+pagina,runScripts:'outside-only'}),w=dom.window;
  w.scrollTo=()=>{};w.HTMLMediaElement.prototype.pause=function(){};
  for(const file of ['contact-links.js','website-starter.js','website-portal.js','website-model.js'])w.eval(fs.readFileSync(path.join(__dirname,'..',file),'utf8'));
- w.fetch=async()=>({ok:true,json:async()=>({items:options.items||[]})});w.CNM_SUPABASE_CLIENT={from:()=>({select(){return this},eq(){return this},maybeSingle:async()=>({data:{payload:{website:options.site||{name:'Casal no Mundo',enabled:false,sections:[]}}}})})};
+ w.fetch=async()=>({ok:true,json:async()=>({items:options.items||[]})});w.CNM_SUPABASE_CLIENT={from:table=>({insert:async row=>options.events?.push({table,...row}),select(){return this},eq(){return this},maybeSingle:async()=>({data:{payload:{website:options.site||{name:'Casal no Mundo',enabled:false,sections:[]}}}})})};
  w.eval(fs.readFileSync(path.join(__dirname,'../website-page.js'),'utf8'));await new Promise(setImmediate);return {dom,w,doc:w.document};
 }
 test('the complete starter fills eight editable sections, identifies fictional stays and never repopulates saved removals',()=>{
@@ -115,5 +115,23 @@ test('commercial clicks use the existing report schema and preview clicks are ex
    f.w.CNM_SUPABASE_CLIENT.from=table=>({insert:async row=>sent.push({table,...row})});const cta=f.doc.querySelector('.portal-card-cta');cta.addEventListener('click',event=>event.preventDefault());cta.click();await new Promise(setImmediate);
    assert.equal(sent.length,preview?0:1);if(!preview){assert.equal(sent[0].table,'site_events');assert.equal(sent[0].kind,'click');assert.equal(sent[0].link_id,'site:'+offer.id);assert.equal(sent[0].label,'Site · '+offer.title);}
   }finally{f.dom.window.close();}
+ }
+});
+
+test('Site visits count navigation by page and exclude preview, unpublished sites and filter changes',{skip:!enabled},async()=>{
+ const live=fresh(),events=[];
+ let f=await page('hospedagens',{site:live,events});
+ try{
+  assert.deepEqual(events.map(row=>[row.kind,row.link_id]),[['visit','site:visit:hospedagens']]);
+  const search=f.doc.getElementById('ws-search');
+  search.value='Praia';search.dispatchEvent(new f.w.Event('input',{bubbles:true}));
+  assert.equal(events.length,1);
+  f.doc.querySelector('a[data-portal-page="destinos"]').click();
+  assert.deepEqual(events.map(row=>row.link_id),['site:visit:hospedagens','site:visit:destinos']);
+ }finally{f.dom.window.close();}
+ for(const [route,site] of [['hospedagens&preview=1',live],['hospedagens',{...live,enabled:false}]]){
+  const ignored=[];
+  f=await page(route,{site,events:ignored});
+  try{assert.equal(ignored.length,0);}finally{f.dom.window.close();}
  }
 });

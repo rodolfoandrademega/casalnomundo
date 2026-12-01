@@ -149,6 +149,8 @@
   </style>
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/apple-touch-icon.png"><link rel="manifest" href="/admin.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Casal no Mundo"><link rel="stylesheet" href="/brand.css?v=sidebar-actions-20261130">
 <link rel="stylesheet" href="/panel-theme.css?v=sidebar-actions-20261130">
+<link rel="stylesheet" href="/panel-guide.css?v=1">
+<link rel="stylesheet" href="/panel-navigation.css?v=1">
 </head>
 <body class="auth-pending">
   <div class="layout">
@@ -159,14 +161,36 @@
       <a class="brand" href="/" aria-label="Casal no Mundo — página inicial"><span class="brand-plate"><img class="brand-wordmark" src="/assets/brand/logo-white.svg" alt="Casal no Mundo" width="180" height="84"></span></a><div class="nav-label">Seu espaço</div>
       <nav class="menu" id="menu" aria-label="Navegação do painel">
         <button class="active" data-view="overview" aria-current="page"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>Visão geral</button>
-        <button data-view="reports" aria-current="false"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v18h17M9 16v-5M14 16V7M19 16v-9"/></svg></span>Relatórios</button>
-        <button data-view="profile" aria-current="false"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></span>Perfil</button>
-        <button data-view="stay" aria-current="false"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V4h12v17M15 10h6v11M1 21h22M7 8h4M7 12h4M7 16h4M18 14h1M18 18h1"/></svg></span>Hospedagens</button>
-        <button data-view="destinations" aria-current="false"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>Destinos</button>
-        <button data-view="products" aria-current="false"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l1 14H3L4 7Z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/></svg></span>Produtos</button>
-        <button data-view="highlights" aria-current="false"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg></span>Destaques</button>
-        <button data-view="socials" aria-current="false"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/></svg></span>Redes e contato</button>
-        <button data-view="website" id="website-menu" hidden><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M7 6.5h1m3 0h1M8 13h8M8 16h5"/></svg></span>Site<span class="site-menu-badge" id="website-menu-badge">Novo</span></button>
+        <details class="sidebar-group" data-menu-group="megabio">
+          <summary>MegaBio</summary>
+          <div class="sidebar-submenu">
+            <button data-view="profile" aria-current="false"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></span>Perfil</button>
+            <button data-view="stay" aria-current="false"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V4h12v17M15 10h6v11M1 21h22M7 8h4M7 12h4M7 16h4M18 14h1M18 18h1"/></svg></span>Hospedagens</button>
+            <button data-view="destinations" aria-current="false"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>Destinos</button>
+            <button data-view="products" aria-current="false"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l1 14H3L4 7Z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/></svg></span>Produtos</button>
+            <button data-view="highlights" aria-current="false"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg></span>Destaques</button>
+            <button data-view="socials" aria-current="false"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/></svg></span>Redes e contato</button>
+          </div>
+        </details>
+        <details class="sidebar-group" data-menu-group="website">
+          <summary>Site</summary>
+          <div class="sidebar-submenu">
+            <button data-view="website" id="website-menu" hidden><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M7 6.5h1m3 0h1M8 13h8M8 16h5"/></svg></span>Editor completo<span class="site-menu-badge" id="website-menu-badge">Novo</span></button>
+            <button type="button" data-view="website" data-site-panel="identity">Identidade e publicação</button>
+            <button type="button" data-view="website" data-site-panel="hero">Capa e apresentação</button>
+            <button type="button" data-view="website" data-site-panel="sections">Categorias e indicações</button>
+            <button type="button" data-view="website" data-site-panel="contact">Sobre e contato</button>
+            <button type="button" data-view="media">Acervo autoral</button>
+          </div>
+        </details>
+        <details class="sidebar-group" data-menu-group="reports">
+          <summary>Relatórios</summary>
+          <div class="sidebar-submenu">
+            <button type="button" data-view="reports-general">Geral</button>
+            <button data-view="reports" aria-current="false"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v18h17M9 16v-5M14 16V7M19 16v-9"/></svg></span>MegaBio</button>
+            <button type="button" data-view="reports-site">Site</button>
+          </div>
+        </details>
         <button data-view="users" hidden><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M18 6v6m-3-3h6"/></svg></span>Usuários e permissões</button>
         <span class="menu-group native-menu-group" data-native-group hidden>Área nativa</span>
         <button data-view="trash" hidden><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6"/></svg></span>Lixeira</button>
@@ -175,6 +199,14 @@
       <div class="sidebar-bottom">
         <div class="sidebar-actions" role="group" aria-labelledby="sidebar-actions-label">
           <span class="sidebar-actions-label" id="sidebar-actions-label">Atalhos</span>
+          <button id="panel-guide-toggle" type="button" aria-controls="panel-guide" aria-expanded="false">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1-1.5 2M12 16.7h.01"/></svg></span>
+            Tutorial do painel
+          </button>
+          <a class="site-link" href="/site" target="_blank" rel="noopener">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6m0-6-8 8m7 0v6H5V6h6"/></svg></span>
+            Visitar Site
+          </a>
           <a class="site-link" href="/" target="_blank" rel="noopener">
             <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6m0-6-8 8m7 0v6H5V6h6"/></svg></span>
             Visitar MegaBio
@@ -199,15 +231,18 @@
     </aside>
     <main class="main" id="main-content">
       <header class="topbar"><div><h1 id="page-title" tabindex="-1">Visão geral</h1><p class="lead" id="page-lead">Acompanhe visitas, cliques e o desempenho das suas divulgações.</p></div><div class="right save-toolbar" id="save-toolbar"><span class="status" id="save-status" role="status">Carregando conteúdo…</span><details class="data-actions" id="data-actions" open><summary aria-label="Mais ações de conteúdo" title="Mais ações"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></summary><div class="data-action-list"><button class="button" id="import-button" type="button">Importar JSON</button><input id="import-file" type="file" accept="application/json,.json" hidden><button class="button" id="export-button" type="button">Exportar JSON</button></div></details><button class="button orange" id="save-button" type="button"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z"/><path d="M7 3v6h10V3M7 21v-7h10v7"/></svg></span>Salvar alterações</button></div></header>
+      <section id="panel-guide" class="panel-guide" aria-label="Tutorial do painel" data-guide-ui hidden></section>
       <div class="notice" id="notice" role="status"></div>
-      <section class="view active" id="view-overview" aria-label="Desempenho da MegaBio">
+      <section class="view active" id="view-overview" aria-label="Desempenho do Site e da MegaBio">
         <div class="dashboard-heading page-actions"><button type="button" class="button reset-reports-trigger" data-reset-reports hidden>Zerar relatórios</button><div class="dashboard-filters"><label for="analytics-period" class="sr-only">Período da análise</label><select id="analytics-period"><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="all">Todo o histórico</option></select><button type="button" class="button" id="refresh-overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 7a7 7 0 0 1 11-1l3 6M4 12l3 6a7 7 0 0 0 11-1"/></svg>Atualizar</button></div></div>
         <div class="dashboard-metadata"><span id="analytics-scope">Preparando sua análise</span><span id="analytics-updated" role="status">Carregando dados…</span></div>
+        <div id="overview-channels" class="report-channel-grid" aria-label="Resumo por canal"></div>
+        <h2 class="report-section-title">Detalhes da MegaBio</h2>
         <div class="overview-kpis"><article class="metric-card"><span class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 6-6 4 4 8-10M15 5h6v6"/></svg></span><p>Visitas na MegaBio</p><strong id="total-visits">—</strong><span>Carregamentos registrados da página</span></article><article class="metric-card"><span class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 3 14 9-7 1-3 7L5 3Z"/></svg></span><p>Cliques nas divulgações</p><strong id="total-clicks">—</strong><span>Interesse nos seus links</span></article><article class="metric-card"><span class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></span><p>Exibições das divulgações</p><strong id="total-promo-views">—</strong><span>Link visível por pelo menos 1 segundo</span></article></div>
         <div class="dashboard-grid"><article class="card traffic-card"><div class="dashboard-card-heading"><div><span class="dashboard-eyebrow">Movimento da página</span><h3>Quem passa por aqui</h3></div><span class="chart-legend"><i></i> Visitas</span></div><div class="traffic-summary"><strong id="traffic-total">—</strong><span>visitas no período</span></div><div id="traffic-chart" class="traffic-chart" role="img" aria-label="Carregando visitas por dia"><p class="dashboard-empty">Carregando o movimento da MegaBio…</p></div><p class="dashboard-caption" id="traffic-chart-note">Visitas por dia</p></article>
         <aside class="megabio-assistant" aria-label="Assistente MegaBio"><div class="assistant-header"><span class="assistant-avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/></svg></span><div><strong>Assistente MegaBio</strong><span>Seus números, próximos passos</span></div><span class="assistant-status" title="Análise automática de métricas"></span></div><div class="assistant-reading" aria-live="polite"><span class="assistant-kicker">Uma leitura para você</span><h3 id="assistant-title">Analisando sua MegaBio…</h3><p id="assistant-answer">Vou consultar os resultados registrados para destacar o que merece atenção.</p><div class="assistant-tip"><span aria-hidden="true">↗</span><p id="assistant-action">As sugestões aparecem assim que os dados forem carregados.</p></div></div><div class="assistant-prompts" role="group" aria-label="Perguntas para o assistente"><button type="button" data-assistant-topic="next" aria-pressed="true">O que divulgar?</button><button type="button" data-assistant-topic="views" aria-pressed="false">O que é mais visto?</button><button type="button" data-assistant-topic="improve" aria-pressed="false">Como melhorar?</button></div><p class="assistant-footnote">Análise automática baseada nos eventos do período. As sugestões não alteram seus conteúdos.</p></aside></div>
         <article class="card ranking-card"><div class="dashboard-card-heading"><div><span class="dashboard-eyebrow">O que desperta interesse</span><h3>Suas divulgações em destaque</h3><p id="promotion-ranking-note" class="dashboard-caption">Comparando exibições e cliques</p></div><div class="metric-switch" role="group" aria-label="Ordenar divulgações"><button type="button" data-ranking-metric="views" aria-pressed="true">Mais vistas</button><button type="button" data-ranking-metric="clicks" aria-pressed="false">Mais clicadas</button></div></div><ol id="promotion-ranking" class="promotion-ranking"><li class="dashboard-empty">Carregando divulgações…</li></ol><p class="dashboard-caption ranking-method">Uma exibição é registrada quando pelo menos metade do link fica visível por 1 segundo, uma vez por carregamento. Cliques podem se repetir. O histórico anterior à atualização contém cliques e visualizações de seções, sem exibições individuais.</p></article>
-        <div class="dashboard-section-links"><span>Continue cuidando da sua MegaBio</span><div class="actions"><button class="button" data-jump="destinations">Editar destinos <span aria-hidden="true">↗</span></button><button class="button" data-jump="products">Gerenciar produtos <span aria-hidden="true">↗</span></button><button class="button" data-jump="highlights">Editar destaques <span aria-hidden="true">↗</span></button><button class="button" data-jump="reports">Relatórios completos <span aria-hidden="true">↗</span></button></div></div>
+        <div class="dashboard-section-links"><span>Continue cuidando da sua MegaBio</span><div class="actions"><button class="button" data-jump="destinations">Editar destinos <span aria-hidden="true">↗</span></button><button class="button" data-jump="products">Gerenciar produtos <span aria-hidden="true">↗</span></button><button class="button" data-jump="highlights">Editar destaques <span aria-hidden="true">↗</span></button><button class="button" data-jump="reports-general">Relatórios completos <span aria-hidden="true">↗</span></button></div></div>
       </section>
       <section class="view" id="view-trash"></section>
       <section class="view" id="view-activity"></section>
@@ -220,8 +255,21 @@
       <section class="view" id="view-products"></section>
       <section class="view" id="view-highlights"></section>
       <section class="view" id="view-socials"></section>
+      <section class="view" id="view-reports-general">
+        <div class="report-filter-bar" data-report-filters></div>
+        <div id="general-channels" class="report-channel-grid" aria-label="Relatórios por canal"></div>
+      </section>
+      <section class="view" id="view-reports-site">
+        <div class="report-filter-bar" data-report-filters></div>
+        <div id="site-channels" aria-label="Desempenho do Site"></div>
+        <div class="report-grid">
+          <article class="card"><h3>Páginas mais visitadas</h3><div class="table-wrap"><table><thead><tr><th>Página</th><th>Visitas</th></tr></thead><tbody id="site-page-table"></tbody></table></div></article>
+          <article class="card"><h3>Cliques por destino</h3><div class="table-wrap"><table><thead><tr><th>Destino</th><th>Cliques</th></tr></thead><tbody id="site-click-table"></tbody></table></div></article>
+        </div>
+        <p class="hint">As visitas do Site são registradas a partir desta atualização. Cliques já registrados são preservados.</p>
+      </section>
       <section class="view" id="view-reports">
-        <div class="view-title page-actions"><div><p id="report-period-label">Mesmo período selecionado na visão geral.</p></div><div class="report-page-actions"><button type="button" class="button reset-reports-trigger" data-reset-reports hidden>Zerar relatórios</button><button class="button" id="refresh-report">Atualizar relatório</button></div></div>
+        <div class="view-title page-actions"><div><p id="report-period-label" class="sr-only">Período compartilhado entre relatórios.</p><div class="report-filter-bar" data-report-filters="period-only"></div></div><div class="report-page-actions"><button type="button" class="button reset-reports-trigger" data-reset-reports hidden>Zerar relatórios</button><button class="button" id="refresh-report">Atualizar relatório</button></div></div>
         <div class="consent-note">O mapa inclui somente visitantes que tocaram em “Compartilhar minha região aproximada” e autorizaram a localização no navegador. As coordenadas são arredondadas para uma região de aproximadamente 10 km. Não registramos IP nem identificadores pessoais.</div>
         <div class="kpis"><div class="kpi"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></span><span>Visitas à página</span><strong id="report-visits">—</strong></div><div class="kpi"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 3 14 9-7 1-3 7L5 3Z"/></svg></span><span>Cliques em botões</span><strong id="report-clicks">—</strong></div><div class="kpi"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span>Regiões no mapa</span><strong id="report-locations">—</strong></div></div>
         <div class="report-grid"><div class="card"><h3>Cliques por botão</h3><div class="table-wrap"><table><thead><tr><th>Link</th><th>Cliques</th></tr></thead><tbody id="click-table"></tbody></table></div></div><div class="card"><h3>Mapa de calor por região</h3><div id="heatmap" class="heatmap"></div><div id="location-list" class="loc-list"></div></div></div>
@@ -243,15 +291,17 @@
 <script src="website-model.js?v=launch-20261121"></script>
   <script src="premium-preview.js?v=travel-brand-20261111"></script>
   <script src="premium-editor.js?v=panel-headings-20261111"></script>
+  <script src="panel-guide-content.js?v=2"></script>
+  <script src="panel-guide.js?v=2"></script>
   <script src="website-tutorial.js?v=guided-20261129"></script>
-  <script src="website-editor.js?v=guided-20261129"></script>
+  <script src="website-editor.js?v=channels-1"></script>
   <script src="/social-icons.js?v=social-icons-20261115"></script>
   <script src="panel-records.js?v=social-icons-20261115"></script>
   <script src="native-center.js?v=report-reset-20261111"></script>
-  <script src="permissions.js?v=sites-access-20261124"></script>
+  <script src="permissions.js?v=channels-1"></script>
   <script src="user-management.js?v=panel-headings-20261111"></script>
-  <script src="panel-mobile.js"></script>
-  <script src="megabio-analytics.js"></script><script src="report-reset.js?v=report-reset-20261111"></script>
+  <script src="panel-mobile.js?v=channels-1"></script>
+  <script src="megabio-analytics.js?v=channels-1"></script><script src="report-reset.js?v=report-reset-20261111"></script>
   <section class="login-wall" id="login-wall" aria-label="Acesso administrativo">
     <aside class="login-story">
       <a class="login-brand" href="/" aria-label="Casal no Mundo — página inicial"><span class="brand-plate"><img class="brand-wordmark" src="/assets/brand/logo-white.svg" alt="Casal no Mundo" width="180" height="84"></span></a>
@@ -279,10 +329,10 @@
     const KEY='cnm.pageData.v1';let defaults,data,dirty=false,map,supabaseClient=null,supabaseAdmin=false;
     let tutorialUserId='local';
     let panelAccess=window.CNM_PERMISSIONS.access(),baseline={},contentRevision=null,managementReady=false,contentBusy=false,lastSaveError='';
-    const titles={media:['Acervo autoral','Fotos e vídeos com originais privados e prévias protegidas.'],website:['Site','Crie seu site de hospedagens, destinos e ofertas.'],trash:['Lixeira','Conteúdos preservados para consulta e recuperação por acessos nativos.'],activity:['Acessos e atividades','Histórico de acessos, alterações e recuperações no painel.'],users:['Usuários e permissões','Cadastre pessoas e defina o acesso de cada uma.'],overview:['Visão geral','Acompanhe visitas, cliques e o desempenho das suas divulgações.'],profile:['Perfil e aparência','Personalize sua MegaBio, do nome às cores e à capa.'],stay:['Hospedagens','Adicione e edite várias hospedagens.'],destinations:['Destinos','Adicione, remova e reorganize os lugares recomendados.'],products:['Produtos','Gerencie vários produtos e links de compra.'],highlights:['Destaques','Crie chamadas visuais para links importantes.'],socials:['Redes e contato','Gerencie seus perfis e o contato comercial.'],reports:['Relatórios','Acompanhe cliques e regiões compartilhadas.']};
+    const titles={'reports-general':['Relatórios gerais','Compare os resultados de cada canal no mesmo período.'],'reports-site':['Relatório do Site','Acompanhe as páginas visitadas e os cliques nos botões do Site.'],media:['Acervo autoral','Fotos e vídeos com originais privados e prévias protegidas.'],website:['Site','Crie seu site de hospedagens, destinos e ofertas.'],trash:['Lixeira','Conteúdos preservados para consulta e recuperação por acessos nativos.'],activity:['Acessos e atividades','Histórico de acessos, alterações e recuperações no painel.'],users:['Usuários e permissões','Cadastre pessoas e defina o acesso de cada uma.'],overview:['Visão geral','Acompanhe visitas e cliques da MegaBio e do Site no mesmo período.'],profile:['Perfil e aparência','Personalize sua MegaBio, do nome às cores e à capa.'],stay:['Hospedagens','Adicione e edite várias hospedagens.'],destinations:['Destinos','Adicione, remova e reorganize os lugares recomendados.'],products:['Produtos','Gerencie vários produtos e links de compra.'],highlights:['Destaques','Crie chamadas visuais para links importantes.'],socials:['Redes e contato','Gerencie seus perfis e o contato comercial.'],reports:['Relatório da MegaBio','Acompanhe cliques, exibições e regiões compartilhadas.']};
     const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const dashboard=window.CNM_ANALYTICS.dashboard(document.getElementById('view-overview'),{onRefresh:()=>refreshReport(),onPeriodChange:()=>refreshReport(),canEdit:section=>panelAccess.can(section)});
-    let analyticsRequest=0;
+    const dashboard=window.CNM_ANALYTICS.dashboard(document.getElementById('view-overview'),{onRefresh:()=>refreshReport(true),onPeriodChange:()=>refreshReport(),canEdit:section=>panelAccess.can(section)});
+    let analyticsRequest=0,analyticsCache=null,paintedAnalytics=null;
     const imageField=(path,value,section=null)=>{
       const id='image-'+path.replaceAll('.','-'),url=window.CNM_IMAGES.previewUrl(value),video=path==='profile.video';
       const key=section||window.CNM_PERMISSIONS.keys[path.split('.')[0]],format=window.CNM_IMAGES.FORMATS[key],tips={profile:'Mantenha rostos e elementos importantes no centro. A capa pode ser recortada nas laterais no celular.',stay:'Prefira uma foto do ambiente, sem textos nas bordas. No celular, ela aparece acima das informações.',destinations:'Centralize o lugar em foco e evite textos na imagem. O enquadramento acompanha o tamanho do card.',products:'Use fundo limpo, produto inteiro e margem ao redor. O produto é ajustado sem cortes.',highlights:'Centralize o logo ou a imagem e deixe boa margem nas laterais. Coloque as chamadas no título do destaque, evitando textos pequenos na imagem.'};
@@ -295,6 +345,16 @@
     const premiumEditor=window.CNM_PREMIUM_EDITOR.create({container:document.getElementById('view-media'),getClient:()=>supabaseClient,isNative:()=>panelAccess.native,getData:()=>data,notify});
     const websiteEditor=window.CNM_WEBSITE_EDITOR.create({getTutorialScope:()=>tutorialUserId,onManageMedia:()=>setView('media'),container:document.getElementById('view-website'),getData:()=>data,canEdit:()=>panelAccess.can('website'),canManageMedia:()=>panelAccess.native,onChange:site=>{if(panelAccess.can('website')){data.website=site;markDirty();}},onSave:()=>save(['website']),mediaField:(...args)=>imageField(...args),isBusy:()=>uploadingImage||contentBusy,notify});
     const nativeCenter=window.CNM_NATIVE_CENTER.create({getClient:()=>supabaseClient,isNative:()=>panelAccess.native,onRestore:restoreRecord,onMetrics:trashMetrics,notify});
+    const panelGuide=window.CNM_PANEL_GUIDE?.create({
+      host:document.getElementById('panel-guide'),
+      main:document.getElementById('main-content'),
+      toggle:document.getElementById('panel-guide-toggle'),
+      getScope:()=>tutorialUserId,
+      can:section=>panelAccess.can(section),
+      title:section=>titles[section][0],
+      go:setView,
+      closeMenu:()=>window.CNM_MOBILE.close({restoreFocus:false})
+    });
 
     function updateImagePreview(editor,value){const media=editor.querySelector('[data-image-preview],[data-video-preview]'),url=window.CNM_IMAGES.previewUrl(value);media.hidden=!url;if(url)media.src=url;else media.removeAttribute('src');media.parentElement.classList.toggle('is-empty',!url);editor.querySelector('[data-clear-image]').hidden=!value;if(editor.dataset.imageEditor.startsWith('profile.'))paintProfile();}
     function paintProfile(){
@@ -325,7 +385,35 @@
     });
     const box=(title,id)=>`<div class="card"><h3>${title}</h3><div id="${id}"></div></div>`;
     const renderFields=(id,fields)=>document.getElementById(id).innerHTML=fields.map(f=>field(...f)).join('');
-    function setView(name){if(!panelAccess.can(name)||!titles[name])return;if(name!=='reports')disposeMap();document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));document.querySelectorAll('.menu button').forEach(b=>{b.classList.toggle('active',b.dataset.view===name);b.setAttribute('aria-current',b.dataset.view===name?'page':'false');});document.getElementById('page-title').textContent=titles[name][0];document.getElementById('page-lead').textContent=titles[name][1];window.CNM_MOBILE.sectionChanged(titles[name][0]);if(name==='reports')refreshReport();if(name==='website')websiteEditor.render();else websiteEditor.clear();if(name==='media')premiumEditor.render();else premiumEditor.clear();if(name==='trash'||name==='activity')nativeCenter.open(name);}
+    const sitePanelNames={identity:'Identidade e publicação',hero:'Capa e apresentação',sections:'Categorias e indicações',contact:'Sobre e contato'};
+    const reportViews=new Set(['overview','reports-general','reports','reports-site']);
+    let activeView;
+    function setView(name, sitePanel=''){
+      if(!panelAccess.can(name)||!Object.hasOwn(titles,name))return;
+      if(!Object.hasOwn(sitePanelNames,sitePanel))sitePanel='';
+      const previous=activeView;
+      activeView=name;
+      if(name!=='reports')disposeMap();
+      document.querySelectorAll('.view').forEach(view=>view.classList.toggle('active',view.id==='view-'+name));
+      document.querySelectorAll('#menu [data-view]').forEach(button=>{
+        const active=button.dataset.view===name&&(name!=='website'||(button.dataset.sitePanel||'')===sitePanel);
+        button.classList.toggle('active',active);
+        if(active)button.closest('details')?.setAttribute('open','');
+        button.setAttribute('aria-current',active?'page':'false');
+      });
+      const [heading,description]=titles[name];
+      const title=name==='website'&&sitePanel?sitePanelNames[sitePanel]:heading;
+      document.getElementById('page-title').textContent=title;
+      document.getElementById('page-lead').textContent=description;
+      window.CNM_MOBILE.sectionChanged(title);
+      if(name==='website')websiteEditor.showPanel(sitePanel);
+      else if(previous==='website')websiteEditor.clear();
+      if(name==='media'&&previous!=='media')premiumEditor.render();
+      else if(previous==='media'&&name!=='media')premiumEditor.clear();
+      if((name==='trash'||name==='activity')&&name!==previous)nativeCenter.open(name);
+      if(reportViews.has(name))refreshReport();
+      panelGuide?.setView(name);
+    }
     function render(){
       document.querySelector('.sidebar-profile strong').textContent=data.profile.name||'MegaBio';document.querySelector('.sidebar-profile span').textContent=panelAccess.native?'Acesso nativo':'Acesso por permissões';
       document.getElementById('view-profile').innerHTML=`<div class="profile-workspace"><div class="profile-editor"><div class="card"><div class="editor-card-heading"><span class="editor-step">01</span><div><h3>Informações do perfil</h3><p>Como sua marca aparece na MegaBio.</p></div></div><div id="profile-fields"></div><p class="hint">O título da aba é independente do nome do perfil. Alterar um não modifica o outro.</p></div><div class="card"><div class="editor-card-heading"><span class="editor-step">02</span><div><h3>Sua imagem de apresentação</h3><p>Escolha uma foto ou conte sua história em vídeo.</p></div></div><fieldset class="cover-options"><legend class="sr-only">Formato da capa</legend><label><input type="radio" name="cover-type" data-path="profile.heroType" value="image" ${data.profile.heroType!=='video'?'checked':''}><span><strong>Imagem</strong><small>Uma foto que representa você</small></span></label><label><input type="radio" name="cover-type" data-path="profile.heroType" value="video" ${data.profile.heroType==='video'?'checked':''}><span><strong>Vídeo</strong><small>Movimento, com controle de play</small></span></label></fieldset><div data-video-field ${data.profile.heroType==='video'?'':'hidden'}>${imageField('profile.video',data.profile.video)}</div>${imageField('profile.image',data.profile.image)}<p class="hint">No modo vídeo, a imagem aparece antes do play e como alternativa se o vídeo não carregar. O vídeo não toca automaticamente.</p></div><div class="card"><div class="editor-card-heading"><span class="editor-step">03</span><div><h3>Paleta de cores</h3><p>Comece com uma combinação ou escolha cada cor.</p></div></div>${window.CNM_PROFILE.colorFields(data.profile)}</div><div class="card"><div class="editor-card-heading"><span class="editor-step">04</span><div><h3>Seções da MegaBio</h3><p>Escolha o que aparece e personalize os títulos.</p></div></div>${window.CNM_PROFILE.sectionFields(data.profile)}</div></div><aside class="profile-live-preview" aria-label="Prévia da MegaBio">${window.CNM_PROFILE.previewMarkup()}</aside></div>`;
@@ -340,6 +428,9 @@
     function markDirty(){dirty=true;document.getElementById('save-status').textContent='Alterações não salvas';}
     function applyAccess(){
       document.querySelectorAll('[data-view]').forEach(el=>el.hidden=!panelAccess.can(el.dataset.view));
+      document.querySelectorAll('[data-menu-group]').forEach(group=>{
+        group.hidden=![...group.querySelectorAll('[data-view]')].some(button=>panelAccess.can(button.dataset.view));
+      });
       const websiteMenu=document.getElementById('website-menu');websiteMenu.hidden=false;websiteMenu.disabled=!panelAccess.can('website');websiteMenu.setAttribute('aria-disabled',String(!panelAccess.can('website')));document.getElementById('website-menu-badge').textContent=panelAccess.can('website')?'Novo':'Sem acesso';
       document.querySelectorAll('[data-native-group]').forEach(el=>el.hidden=!panelAccess.native);
       document.querySelectorAll('[data-jump]').forEach(el=>el.hidden=!panelAccess.can(el.dataset.jump));
@@ -351,12 +442,12 @@
     function clearReport(){
       ['report-visits','report-clicks','report-locations'].forEach(id=>document.getElementById(id).textContent='—');
       ['click-table','section-table'].forEach(id=>document.getElementById(id).innerHTML='<tr><td colspan="2">Relatórios indisponíveis. Tente atualizar novamente.</td></tr>');
-      document.getElementById('location-list').textContent='';disposeMap();
+      document.getElementById('location-list').textContent='';disposeMap();paintChannels(null);
     }
-    function showLogin(message=''){reportReset.clear();records.closeOnLogout();nativeCenter.clear();websiteEditor.clear();premiumEditor.clear();try{localStorage.removeItem(window.CNM_WEBSITE.PREVIEW_KEY);}catch(_){}document.getElementById('view-users').replaceChildren();managementReady=false;analyticsRequest++;dashboard.fail();clearReport();window.CNM_MOBILE.close({restoreFocus:false});panelAccess=window.CNM_PERMISSIONS.access();supabaseAdmin=false;reportReset.sync();document.body.classList.add('auth-pending');document.getElementById('login-wall').hidden=false;document.getElementById('login-error').textContent=message;}
+    function showLogin(message=''){activeView=null;analyticsCache=null;paintedAnalytics=null;panelGuide?.clear();reportReset.clear();records.closeOnLogout();nativeCenter.clear();websiteEditor.clear();premiumEditor.clear();try{localStorage.removeItem(window.CNM_WEBSITE.PREVIEW_KEY);}catch(_){}document.getElementById('view-users').replaceChildren();managementReady=false;analyticsRequest++;dashboard.fail();clearReport();window.CNM_MOBILE.close({restoreFocus:false});panelAccess=window.CNM_PERMISSIONS.access();supabaseAdmin=false;reportReset.sync();document.body.classList.add('auth-pending');document.getElementById('login-wall').hidden=false;document.getElementById('login-error').textContent=message;}
     function openPanel(){document.getElementById('logout-button').hidden=false;document.body.classList.remove('auth-pending');document.getElementById('login-wall').hidden=true;document.getElementById('login-password').value='';}
     let localMode=false;
-    const reportReset=window.CNM_REPORT_RESET.create({canReset:()=>panelAccess.native&&!!supabaseClient&&!localMode,getClient:()=>supabaseClient,onReset:()=>refreshReport(),notify});
+    const reportReset=window.CNM_REPORT_RESET.create({canReset:()=>panelAccess.native&&!!supabaseClient&&!localMode,getClient:()=>supabaseClient,onReset:()=>refreshReport(true),notify});
     const isLocal=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
     async function load(){
       let serverLoaded=false;
@@ -388,7 +479,7 @@
       }
       try{data=serverLoaded?structuredClone(defaults):(JSON.parse(localStorage.getItem(KEY))||structuredClone(defaults))}catch(_){data=structuredClone(defaults)}
       if(supabaseClient?.rpc){const status=await Promise.resolve(supabaseClient.rpc('content_management_status')).catch(()=>({}));managementReady=!!status.data?.version;}else managementReady=false;
-      if(!data.products&&data.product){data.products=[data.product];delete data.product}if(!data.stays&&data.stay){data.stays=[data.stay];delete data.stay}if(!data.stays)data.stays=[];if(!data.highlights)data.highlights=[];data.profile=window.CNM_PROFILE.normalize(data.profile);if(data.website)data.website=window.CNM_WEBSITE.normalize(data.website);dirty=false;baseline=structuredClone(data);render();applyAccess();openPanel();refreshReport();if(panelAccess.can('users'))window.CNM_USERS.mount({client:supabaseClient,native:panelAccess.native,canCreate:panelAccess.can('users'),permissions:Object.keys(window.CNM_PERMISSIONS.sections).filter(section=>panelAccess.can(section)),container:document.getElementById('view-users')}).catch(()=>notify('Não foi possível carregar os usuários.'));if(supabaseClient?.rpc)Promise.resolve(supabaseClient.rpc('record_site_access')).catch(()=>{});
+      if(!data.products&&data.product){data.products=[data.product];delete data.product}if(!data.stays&&data.stay){data.stays=[data.stay];delete data.stay}if(!data.stays)data.stays=[];if(!data.highlights)data.highlights=[];data.profile=window.CNM_PROFILE.normalize(data.profile);if(data.website)data.website=window.CNM_WEBSITE.normalize(data.website);dirty=false;baseline=structuredClone(data);render();applyAccess();openPanel();if(panelAccess.can('users'))window.CNM_USERS.mount({client:supabaseClient,native:panelAccess.native,canCreate:panelAccess.can('users'),permissions:Object.keys(window.CNM_PERMISSIONS.sections).filter(section=>panelAccess.can(section)),container:document.getElementById('view-users')}).catch(()=>notify('Não foi possível carregar os usuários.'));if(supabaseClient?.rpc)Promise.resolve(supabaseClient.rpc('record_site_access')).catch(()=>{});
     }
     const normalizePayload=payload=>{const result=structuredClone(payload);if(result.website)result.website=window.CNM_WEBSITE.normalize(result.website);result.profile=window.CNM_PROFILE.normalize(result.profile);['stays','destinations','products','highlights','socials'].forEach(key=>result[key]||=[]);return result;};
     function adoptContent(result,savedKeys){
@@ -446,35 +537,146 @@
       const clicks=records.filter(row=>row.kind==='click').length,views=records.filter(row=>row.kind==='section').length;
       return `${clicks} clique(s) · ${views} exibição(ões) individual(is). Histórico da medição por divulgação; eventos antigos por posição não são atribuídos ao item.${records.length>=10000?' Consulta limitada a 10 mil eventos.':''}`;
     }
-    async function getAnalytics(){
-      if(!panelAccess.can('reports'))throw new Error('denied');
-      const selector=document.getElementById('analytics-period');
-      if(supabaseClient){
-        selector.disabled=false;const start=window.CNM_ANALYTICS.rangeStart(selector.value),end=new Date().toISOString(),events=[];
-        for(let offset=0;offset<10000;offset+=500){
-          let query=supabaseClient.from('site_events').select('id,kind,link_id,label,lat,lon,created_at').lte('created_at',end).order('id',{ascending:false});
-          if(start)query=query.gte('created_at',start);
-          const {data:page,error}=await query.range(offset,offset+499);if(error)throw error;
-          events.push(...(page||[]));if(!page||page.length<500)break;
-        }
-        return {...window.CNM_ANALYTICS.fromEvents(events),truncated:events.length>=10000};
+    const periodSelect=document.getElementById('analytics-period');
+    const reportFilters=[...document.querySelectorAll('[data-report-filters]')].map((root,index)=>{
+      const select=periodSelect.cloneNode(true);
+      select.id='report-filter-period-'+index;
+      select.dataset.reportPeriod='';
+      const label=document.createElement('label');
+      label.htmlFor=select.id;
+      label.textContent='Período';
+      root.append(label,select);
+      select.addEventListener('change',()=>{
+        periodSelect.value=select.value;
+        refreshReport();
+      });
+      if(root.dataset.reportFilters!=='period-only'){
+        const refresh=document.createElement('button');
+        refresh.className='button';
+        refresh.type='button';
+        refresh.textContent='Atualizar';
+        refresh.onclick=()=>refreshReport(true);
+        root.append(refresh);
       }
-      selector.value='all';selector.disabled=true;
-      const response=await fetch('/api/analytics',{cache:'no-store'});if(!response.ok)throw new Error();return window.CNM_ANALYTICS.fromLocal(await response.json());
+      return select;
+    });
+
+    async function getAnalytics(client, period) {
+      if(!client){
+        const response=await fetch('/api/analytics',{cache:'no-store'});
+        if(!response.ok)throw new Error('Relatórios locais indisponíveis');
+        return window.CNM_ANALYTICS.splitLocal(await response.json());
+      }
+      const start=window.CNM_ANALYTICS.rangeStart(period);
+      const end=new Date().toISOString();
+      const events=[];
+      for(let offset=0;offset<10000;offset+=500){
+        if(!panelAccess.can('reports')||client!==supabaseClient)throw new Error('Sessão finalizada');
+        let query=client.from('site_events').select('id,kind,link_id,label,lat,lon,created_at').lte('created_at',end).order('id',{ascending:false});
+        if(start)query=query.gte('created_at',start);
+        const {data:page,error}=await query.range(offset,offset+499);
+        if(error)throw error;
+        events.push(...(page||[]));
+        if(!page||page.length<500)break;
+      }
+      return window.CNM_ANALYTICS.splitEvents(events,events.length>=10000);
     }
-    async function refreshReport(){
+
+    function reportData(period, force) {
+      const now=Date.now();
+      const client=supabaseClient;
+      if(!force&&analyticsCache?.period===period&&analyticsCache.client===client&&analyticsCache.expires>now){
+        return analyticsCache.promise;
+      }
+      const entry={period,client,expires:Infinity};
+      entry.promise=getAnalytics(client,period).then(result=>{
+        entry.expires=Date.now()+30000;
+        return result;
+      },error=>{
+        if(analyticsCache===entry)analyticsCache=null;
+        throw error;
+      });
+      analyticsCache=entry;
+      return entry.promise;
+    }
+
+    const reportNumber=new Intl.NumberFormat('pt-BR');
+    function reportRows(rows, empty, site=false) {
+      return (rows||[]).map(row=>{
+        const label=String(row.label||'');
+        return `<tr><td>${esc(site?label.replace(/^Site · /,''):label)}</td><td>${reportNumber.format(row.count)}</td></tr>`;
+      }).join('')||`<tr><td colspan="2">${empty}</td></tr>`;
+    }
+    function channelStatus(channel) {
+      if(channel==='site'){
+        if(!baseline.website)return 'Publicação ainda não configurada no painel';
+        return baseline.website.enabled?'Site publicado':'Site não publicado';
+      }
+      const listed=Object.entries(window.CNM_PERMISSIONS.keys).filter(([key,permission])=>permission!=='website'&&Array.isArray(baseline[key]))
+        .reduce((sum,[key])=>sum+baseline[key].filter(item=>item&&item.active!==false&&baseline.profile?.sections?.[key]?.enabled!==false).length,0);
+      return listed+' itens ativos em seções visíveis';
+    }
+    function channelCard(channel, report, link=true) {
+      const isSite=channel==='site';
+      const title=isSite?'Site':'MegaBio';
+      const address=isSite?'/site':'/';
+      const reportView=isSite?'reports-site':'reports';
+      const metric=value=>report?reportNumber.format(value??0):'—';
+      const rows=[['Visitas',metric(report?.totalVisits)],['Cliques',metric(report?.totalClicks)]];
+      if(!isSite)rows.push(['Exibições',metric(report?.promotionViews?.reduce((sum,row)=>sum+row.count,0))]);
+      return `<article class="card report-channel-card" data-report-channel="${channel}">
+        <header><h3>${title}</h3><a class="button" href="${address}" target="_blank" rel="noopener">Visitar ${title} ↗</a></header>
+        <p class="hint">${channelStatus(channel)}</p>
+        <dl class="report-channel-stats">${rows.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
+        ${link?`<div class="actions"><button type="button" class="button" data-jump="${reportView}">Abrir relatório</button></div>`:''}
+        ${isSite?'<p class="hint">A contagem de visitas começa com esta atualização.</p>':''}
+        ${report?.truncated?'<p class="hint">A consulta compartilhada está limitada aos 10 mil eventos mais recentes do período.</p>':''}
+      </article>`;
+    }
+    function paintChannels(result) {
+      const comparison=channelCard('megabio',result?.megabio)+channelCard('site',result?.site);
+      for(const id of ['overview-channels','general-channels'])document.getElementById(id).innerHTML=comparison;
+      document.getElementById('site-channels').innerHTML=channelCard('site',result?.site,false);
+      const empty=result?'Nenhum evento registrado neste período.':'Relatório indisponível ou em carregamento.';
+      document.getElementById('site-page-table').innerHTML=reportRows(result?.site.pages,empty);
+      document.getElementById('site-click-table').innerHTML=reportRows(result?.site.clicks,empty,true);
+    }
+    async function refreshReport(force=false) {
       if(!panelAccess.can('reports'))return;
-      const request=++analyticsRequest;dashboard.loading();
+      const request=++analyticsRequest;
+      if(!supabaseClient)periodSelect.value='all';
+      periodSelect.disabled=!supabaseClient;
+      for(const select of reportFilters){
+        select.value=periodSelect.value;
+        select.disabled=periodSelect.disabled;
+      }
+      const pending=reportData(periodSelect.value,force);
+      if(paintedAnalytics?.pending!==pending||paintedAnalytics.baseline!==baseline)dashboard.loading();
       try{
-        const report=await getAnalytics();if(request!==analyticsRequest||!panelAccess.can('reports'))return;
-        const clicks=report.clicks||[],sections=report.sections||[],locations=report.locations||[];
+        const result=await pending;
+        if(request!==analyticsRequest||!panelAccess.can('reports'))return;
+        const report=result.megabio;
+        const locations=report.locations;
+        if(paintedAnalytics?.pending===pending&&paintedAnalytics.baseline===baseline){
+          if(activeView==='reports')renderMap(locations);
+          return;
+        }
         dashboard.paint(report,{content:baseline,local:!supabaseClient});
-        document.getElementById('report-visits').textContent=report.totalVisits||0;document.getElementById('report-clicks').textContent=report.totalClicks||0;document.getElementById('report-locations').textContent=locations.reduce((sum,item)=>sum+item.count,0);
-        document.getElementById('click-table').innerHTML=clicks.map(item=>`<tr><td>${esc(item.label)}</td><td>${item.count}</td></tr>`).join('')||'<tr><td colspan="2">Ainda não há cliques registrados neste período.</td></tr>';
-        document.getElementById('section-table').innerHTML=sections.map(item=>`<tr><td>${esc(item.label)}</td><td>${item.count}</td></tr>`).join('')||'<tr><td colspan="2">Ainda não há visualizações de seções neste período.</td></tr>';
-        document.getElementById('report-period-label').textContent='Mesmo período da visão geral: '+document.getElementById('analytics-period').selectedOptions[0].textContent;
+        paintChannels(result);
+        document.getElementById('report-visits').textContent=report.totalVisits||0;
+        document.getElementById('report-clicks').textContent=report.totalClicks||0;
+        document.getElementById('report-locations').textContent=locations.reduce((sum,item)=>sum+item.count,0);
+        document.getElementById('click-table').innerHTML=reportRows(report.clicks,'Ainda não há cliques registrados neste período.');
+        document.getElementById('section-table').innerHTML=reportRows(report.sections,'Ainda não há visualizações de seções neste período.');
+        document.getElementById('report-period-label').textContent='Período selecionado: '+periodSelect.selectedOptions[0].textContent;
         renderMap(locations);
-      }catch(_){if(request!==analyticsRequest)return;dashboard.fail();clearReport();}
+        paintedAnalytics={pending,baseline};
+      }catch(_){
+        if(request!==analyticsRequest)return;
+        paintedAnalytics=null;
+        dashboard.fail();
+        clearReport();
+      }
     }
     function disposeMap(){if(map){try{map.remove();}catch(_){}map=null;}}
     function renderMap(locations){
@@ -493,7 +695,7 @@
         if(regions.length&&L.heatLayer){map._heat=L.heatLayer(regions.map(item=>[Number(item.lat),Number(item.lon),Math.min(1,.25+item.count/10)]),{radius:32,blur:22,maxZoom:8,gradient:{0.25:'#ffd1bd',0.55:'#f36b35',1:'#9d2600'}}).addTo(map);}
       }catch(_){disposeMap();el.innerHTML='<p class="hint" style="padding:20px">Mapa indisponível neste momento. Os dados e as regiões continuam disponíveis.</p>';}
     }
-    document.getElementById('menu').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)setView(b.dataset.view)});
+    document.getElementById('menu').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b&&!b.disabled&&!b.hidden)setView(b.dataset.view,b.dataset.sitePanel)});
     document.addEventListener('click',e=>{const j=e.target.closest('[data-jump]');if(j)setView(j.dataset.jump);});
     document.querySelector('.main').addEventListener('input',e=>{
       const target=e.target;
@@ -517,7 +719,7 @@
       const clear=e.target.closest('[data-clear-image]');if(clear){const editor=clear.closest('[data-image-editor]'),input=editor.querySelector('[data-image-url]');input.value='';const draftMedia=records.mediaContext(input);if(draftMedia)draftMedia.set('');else setPath(data,input.dataset.path,'');updateImagePreview(editor,'');editor.querySelector('.image-message').dataset.error='false';editor.querySelector('.image-message').textContent='Imagem removida. Salve para publicar.';if(!draftMedia)markDirty();if(input.dataset.path.startsWith('website.'))websiteEditor.preview();return;}
 
     });
-    document.getElementById('save-button').onclick=save;document.getElementById('refresh-report').onclick=refreshReport;
+    document.getElementById('save-button').onclick=save;document.getElementById('refresh-report').onclick=()=>refreshReport(true);
     document.getElementById('export-button').onclick=()=>{if(!panelAccess.native)return;const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='conteudo.json';a.click();URL.revokeObjectURL(a.href);notify('JSON exportado.');};
     document.getElementById('import-button').onclick=()=>{if(panelAccess.native)document.getElementById('import-file').click();};
     document.getElementById('import-file').onchange=async e=>{if(!panelAccess.native)return;try{data=JSON.parse(await e.target.files[0].text());if(!data.products&&data.product){data.products=[data.product];delete data.product}data.highlights=data.highlights||[];data.profile=window.CNM_PROFILE.normalize(data.profile);if(data.website)data.website=window.CNM_WEBSITE.normalize(data.website);render();applyAccess();markDirty();notify('JSON carregado. Clique em Salvar para aplicar.');}catch(_){notify('Arquivo JSON inválido.')}};

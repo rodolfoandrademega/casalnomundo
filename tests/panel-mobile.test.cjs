@@ -87,7 +87,7 @@ test('backdrop closes the drawer and JSON actions collapse after selection',{ski
 async function panelSession(options){
  const result=fixture(),{window}=result;const analyticsReads=[];result.analyticsReads=analyticsReads;
  window.structuredClone=structuredClone;window.fetch=async()=>({ok:false});
- for(const file of ['social-icons.js','contact-links.js','defaults.js','permissions.js','image-upload.js','profile-design.js','megabio-analytics.js','website-model.js','premium-preview.js','premium-editor.js','website-tutorial.js','website-editor.js','panel-records.js','native-center.js','report-reset.js'])window.eval(fs.readFileSync(path.join(__dirname,'..',file),'utf8'));
+ for(const file of ['social-icons.js','contact-links.js','defaults.js','permissions.js','image-upload.js','profile-design.js','megabio-analytics.js','website-model.js','premium-preview.js','premium-editor.js','website-tutorial.js','website-editor.js','panel-records.js','native-center.js','report-reset.js','panel-guide-content.js','panel-guide.js'])window.eval(fs.readFileSync(path.join(__dirname,'..',file),'utf8'));
  delete window.CNM_DEFAULT_DATA.website; // Legacy editor fixtures intentionally start before the portal starter.
  window.CNM_USERS={mount:async()=>{}};
  if(options.mapError)window.L={map(){throw new Error('Map container is not measurable');}};
@@ -305,5 +305,110 @@ test('Sites tutorial starts optionally in the panel and retains account progress
   assert.equal(JSON.parse(window.localStorage.getItem('cnm.websiteTutorial.v2.test-id')).step,1);
   window.document.querySelector('[data-view="profile"]').click();assert.equal(window.document.querySelector('[data-tutorial-action="return"]'),null);
   window.document.querySelector('[data-view="website"]').click();assert.equal(window.document.querySelector('[aria-current="step"]').dataset.tutorialStep,'1');
+ }finally{dom.window.close();}
+});
+
+
+test('panel tutorial follows available sections, walks live fields, and pauses without saving',{skip:!enabled},async()=>{
+ const {dom,window,node}=await panelSession({permissions:['profile','stay']});
+ try{
+  const host=node('panel-guide'),doc=window.document;
+  assert(host.hidden);
+  node('mobile-menu-toggle').click();
+  node('panel-guide-toggle').click();
+  assert(!host.hidden);
+  assert.equal(node('mobile-menu-toggle').getAttribute('aria-expanded'),'false');
+  assert.deepEqual([...host.querySelectorAll('option')].map(el=>el.value),['profile','stay']);
+  host.querySelector('[data-guide-action="fields"]').click();
+  assert.equal(doc.activeElement.id,'field-profile.name');
+  assert.match(node('panel-guide-field-description').textContent,/Casal no Mundo/);
+  doc.querySelector('[data-guide-action="field-next"]').click();
+  assert.equal(doc.activeElement.id,'field-profile.siteTitle');
+  assert.match(node('panel-guide-field-description').textContent,/120 caracteres/);
+  host.querySelector('[data-guide-action="next"]').click();
+  assert.match(host.querySelector('h2').textContent,/Escolha a capa/);
+  host.querySelector('[data-guide-action="pause"]').click();
+  assert(host.hidden);
+  assert.equal(node('panel-guide-field-description'),null);
+  node('panel-guide-toggle').click();
+  assert.match(host.querySelector('h2').textContent,/Escolha a capa/);
+  assert.equal(node('save-status').textContent,'Tudo salvo');
+  assert.match(window.localStorage.getItem('cnm.panelGuide.v1.test-id'),/"profile":1/);
+
+  const select=host.querySelector('select');select.value='stay';
+  select.dispatchEvent(new window.Event('change',{bubbles:true}));
+  assert.equal(node('page-title').textContent,'Hospedagens');
+  host.querySelector('[data-guide-index="1"]').click();
+  host.querySelector('[data-guide-action="locate"]').click();
+  assert(node('record-dialog').open);
+  node('record-dialog').querySelector('[data-guide-action="fields"]').click();
+  assert.match(node('panel-guide-field-description').textContent,/preserva o cadastro/);
+  node('record-title').focus();
+  assert.match(node('panel-guide-field-description').textContent,/Obrigatório/);
+  node('record-dialog').querySelector('[data-guide-action="record-review"]').click();
+  assert.equal(doc.activeElement.type,'submit');
+  node('record-dialog').querySelector('[data-close-record]').click();
+  await new Promise(setImmediate);
+  assert.equal(node('panel-guide-field-description'),null);
+  assert.equal(node('save-status').textContent,'Tudo salvo');
+ }finally{dom.window.close();}
+});
+
+test('report navigation separates Site and MegaBio and reuses a shared request for the period',{skip:!enabled},async()=>{
+ const at=new Date().toISOString();
+ const events=[
+  {id:5,kind:'visit',link_id:'site:visit:destinos',label:'Destinos',created_at:at},
+  {id:4,kind:'click',link_id:'site:old-offer',label:'Site · Reserva antiga',created_at:at},
+  {id:3,kind:'visit',link_id:'page',label:'Página',created_at:at},
+  {id:2,kind:'visit',link_id:'page',label:'Página',created_at:at},
+  {id:1,kind:'click',link_id:'highlight_0',label:'Campanha Bio',created_at:at}
+ ];
+ const {dom,window,node,analyticsReads}=await panelSession({permissions:['reports'],events});
+ try{
+  const doc=window.document;
+  assert.equal(doc.querySelector('[data-menu-group="reports"]').hidden,false);
+  assert.equal(doc.querySelector('[data-menu-group="megabio"]').hidden,true);
+  const totals=id=>[...node(id).querySelectorAll('dd')].map(el=>el.textContent);
+  assert.deepEqual(totals('overview-channels'),['2','1','0','1','1']);
+  doc.querySelector('[data-view="reports-general"]').click();
+  await new Promise(setImmediate);
+  assert.deepEqual(totals('general-channels'),['2','1','0','1','1']);
+  doc.querySelector('#general-channels [data-jump="reports-site"]').click();
+  await new Promise(setImmediate);
+  assert.equal(node('page-title').textContent,'Relatório do Site');
+  assert.match(node('site-page-table').textContent,/Destinos/);
+  assert.match(node('site-click-table').textContent,/Reserva antiga/);
+  assert.doesNotMatch(node('site-click-table').textContent,/Campanha Bio/);
+  assert.match(node('click-table').textContent,/Campanha Bio/);
+  assert.doesNotMatch(node('click-table').textContent,/Reserva antiga/);
+  assert.equal(analyticsReads.length,1);
+  const period=node('view-reports-site').querySelector('[data-report-period]');
+  period.value='30';period.dispatchEvent(new window.Event('change'));
+  await new Promise(setImmediate);
+  assert.equal(analyticsReads.length,2);
+  assert.equal(node('analytics-period').value,'30');
+  assert([...doc.querySelectorAll('[data-report-period]')].every(select=>select.value==='30'));
+ }finally{dom.window.close();}
+});
+
+test('Site submenus focus the corresponding editor area and preserve its draft',{skip:!enabled},async()=>{
+ const {dom,window,node}=await panelSession({permissions:['website','profile']});
+ try{
+  const doc=window.document;
+  node('website-menu').click();
+  doc.querySelector('[data-website-create]').click();
+  const field=doc.querySelector('[data-website-path="heroTitle"]');
+  field.value='Rascunho da capa';
+  field.dispatchEvent(new window.Event('input',{bubbles:true}));
+  doc.querySelector('[data-site-panel="hero"]').click();
+  assert.equal(node('page-title').textContent,'Capa e apresentação');
+  assert.deepEqual([...doc.querySelectorAll('[data-tutorial-panel]:not([hidden])')].map(el=>el.dataset.tutorialPanel),['hero']);
+  doc.querySelector('[data-site-panel="contact"]').click();
+  assert.equal(node('page-title').textContent,'Sobre e contato');
+  assert.equal(field.value,'Rascunho da capa');
+  assert(field.isConnected);
+  assert(doc.querySelector('[data-view="media"]').hidden);
+  assert(doc.querySelector('[data-menu-group="reports"]').hidden);
+  assert.equal(doc.querySelector('.sidebar-actions a[href="/site"]').textContent.trim(),'Visitar Site');
  }finally{dom.window.close();}
 });

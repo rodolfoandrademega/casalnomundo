@@ -113,6 +113,13 @@ Abra `http://127.0.0.1:8000` e acesse o painel em `http://127.0.0.1:8000/admin`.
 
 ## Relatórios e privacidade
 
+O menu lateral agrupa os editores em **MegaBio** e **Site**. No Site, os atalhos de identidade, capa, categorias e contato abrem o mesmo rascunho em blocos separados. **Editor completo** reúne os blocos e a configuração guiada.
+
+A **Visão geral** e **Relatórios → Geral** comparam os dois canais no mesmo período, em cartões separados. **Relatórios → MegaBio** mostra cliques, exibições e regiões compartilhadas. **Relatórios → Site** mostra visitas por página e cliques por destino. A consulta é compartilhada entre as telas por até 30 segundos. **Atualizar** busca novos dados imediatamente.
+
+Os cliques históricos com identificador `site:` aparecem no relatório do Site. As visitas do Site começam a ser registradas a partir desta versão, usando a mesma tabela de eventos com identificador `site:visit:`. A prévia, páginas desativadas e alterações de filtros ficam fora da contagem. Não é necessária migração do Supabase para esse ajuste.
+
+
 O visual público usa [`megabio.css`](megabio.css): composição centralizada, tipografia consistente, espaços proporcionais e cards adaptados ao celular. A navegação por seções aparece quando pelo menos dois blocos têm conteúdo e estão ativos, usando seus títulos personalizados; esses atalhos não são contabilizados como cliques em divulgações. Um único destino ocupa a largura disponível. Cores configuradas no perfil e estilos individuais dos destaques continuam sendo respeitados, sem aplicar efeitos nos botões de contato, redes ou lojas.
 
 A página pública tolera listas incompletas e itens inválidos sem interromper as outras seções. Blocos sem conteúdo ficam ocultos. Links vazios ou inseguros não viram botões para `#`; imagens locais simples são aceitas, e imagens ausentes ou que falham recebem uma prévia neutra. As consultas de configuração/conteúdo têm prazo limitado e os dados estáticos publicados têm preferência sobre rascunhos antigos do navegador quando o backend não responde. Há estado de carregamento, foco visível, atalho para o conteúdo, textos com quebra e áreas de toque maiores no celular. A imagem de capa pode ocupar menos altura em telas estreitas; GIFs e vídeos mantêm seu comportamento. Os efeitos continuam exclusivos dos cards de destaques e respeitam movimento reduzido. Verificações de regressão: `JSDOM_MODULE=/caminho/node_modules/jsdom node --test tests/public-page.test.cjs tests/megabio-dashboard.test.cjs tests/promotion-observer.test.cjs`.

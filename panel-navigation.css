@@ -1,0 +1,48 @@
+.menu .sidebar-group { margin: 1px 0; }
+.menu .sidebar-group[hidden] { display: none; }
+.menu .sidebar-group > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 9px 14px;
+  border-radius: 9px;
+  color: #d1e1d9;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+}
+.menu .sidebar-group > summary::-webkit-details-marker { display: none; }
+.menu .sidebar-group > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+}
+.menu .sidebar-group[open] > summary::after { transform: rotate(45deg); }
+.menu .sidebar-group > summary:hover { background: #ffffff0d; }
+.menu .sidebar-submenu { margin: 1px 0 5px 14px; border-left: 1px solid #ffffff26; padding-left: 6px; }
+.menu .sidebar-submenu > button { min-height: 42px; padding: 8px 11px; }
+.menu .sidebar-submenu > button:not(:has(.ico)) { padding-left: 12px; }
+.layout .sidebar summary:focus-visible { outline: 2px solid #df916d; outline-offset: 2px; }
+
+.report-filter-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.report-filter-bar select { min-height: 44px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); color: var(--ink); font: inherit; }
+.report-channel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.report-channel-card { margin-bottom: 18px; }
+.report-channel-card header { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.report-channel-card h3 { margin: 0; }
+.report-channel-stats { display: flex; gap: clamp(18px, 5vw, 48px); flex-wrap: wrap; margin: 16px 0 0; }
+.report-channel-stats > div { display: flex; flex-direction: column-reverse; gap: 4px; }
+.report-channel-stats dt { color: var(--muted); font-size: 11px; }
+.report-channel-stats dd { margin: 0; color: var(--ink); font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.report-section-title { margin: 8px 0 14px; font-size: 17px; }
+@media (max-width: 760px) {
+  .menu .sidebar-group > summary, .menu .sidebar-submenu > button { min-height: 46px; }
+  .report-channel-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .report-filter-bar select { font-size: 16px; }
+}
