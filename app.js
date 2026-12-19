@@ -52,9 +52,11 @@
   }
 
   async function deadline(operation,ms){let timer;try{return await Promise.race([operation,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Content timed out')),ms);})]);}finally{clearTimeout(timer);}}
-  async function fetchContent(url){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),4000);try{const response=await fetch(url,{cache:'no-store',signal:controller.signal});return response.ok?await response.json():null;}finally{clearTimeout(timer);}}
+  // The bundled fallback (defaults.js, ~70 KB) is downloaded only when no saved content can be reached.
+  function loadDefaults(){if(window.CNM_DEFAULT_DATA)return Promise.resolve(window.CNM_DEFAULT_DATA);return new Promise(resolve=>{const tag=document.createElement('script');tag.src='/defaults.js';tag.onload=()=>resolve(window.CNM_DEFAULT_DATA||{});tag.onerror=()=>resolve({});document.head.appendChild(tag);});}
+  async function fetchContent(url,cache='no-store'){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),4000);try{const response=await fetch(url,{cache,signal:controller.signal});return response.ok?await response.json():null;}finally{clearTimeout(timer);}}
   async function init() {
-    let data = window.CNM_DEFAULT_DATA || {};
+    let data = {};
     let serverLoaded = false;
     try { if (window.CNM_SUPABASE_READY) await deadline(window.CNM_SUPABASE_READY,4000); } catch (_) {}
     if (window.CNM_SUPABASE_CLIENT) {
@@ -64,10 +66,11 @@
       } catch (_) {}
     }
     if (!serverLoaded) {
-    try { const fallback = await fetchContent('/api/content'); if (fallback) { data = fallback; serverLoaded = true; } } catch (_) {}
+    try { const fallback = await fetchContent('/api/content','default'); if (fallback) { data = fallback; serverLoaded = true; } } catch (_) {}
     }
     if (!serverLoaded) { try { const fallback = await fetchContent('./conteudo.json'); if (fallback) {data = fallback;serverLoaded=true;} } catch (_) {} }
     if (!serverLoaded) { try { const saved = localStorage.getItem(KEY); if (saved) data = JSON.parse(saved); } catch (_) {} }
+    if (!serverLoaded && !Object.keys(data || {}).length) data = await loadDefaults();
     render(data);
   }
   window.CasalPage = { KEY, render, normalizeContent };
@@ -79,11 +82,11 @@
       try { await window.CNM_SUPABASE_CLIENT.from('site_events').insert(row); } catch (_) {}
       return;
     }
-    const endpoint = payload.type === 'location' ? '/api/location' : '/api/track';
-    const localPayload = payload.type === 'location' ? {lat:payload.lat,lon:payload.lon} : payload;
-    const localBody = JSON.stringify(localPayload);
-    try { if (navigator.sendBeacon && payload.type !== 'location') { navigator.sendBeacon(endpoint, new Blob([localBody], {type:'application/json'})); return; } } catch (_) {}
-    fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:localBody,keepalive:true}).catch(()=>{});
+    // Visitors send events to /api/track, which validates and rate-limits them.
+    const endpoint = '/api/track';
+    const body = JSON.stringify(payload.type === 'location' ? {type:'location',lat:payload.lat,lon:payload.lon} : {type:payload.type,id:payload.id,label:payload.label});
+    try { if (navigator.sendBeacon && navigator.sendBeacon(endpoint, new Blob([body], {type:'application/json'}))) return; } catch (_) {}
+    fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true}).catch(()=>{});
   }
   document.addEventListener('click', e => {
     const link = e.target.closest?.('[data-track]');

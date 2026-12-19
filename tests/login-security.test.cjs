@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const html=fs.readFileSync('painel.html','utf8');
+const html=fs.readFileSync('panel-app.js','utf8');
 async function attempt(error,{throws=false}={}){
   const start=html.indexOf("document.getElementById('login-form').addEventListener('submit',async e=>{");
   const end=html.indexOf("document.getElementById('logout-button').onclick",start);

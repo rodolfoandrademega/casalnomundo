@@ -7,3 +7,4 @@ analytics.json
 !.env.example
 *.log
 uploads/
+__pycache__/

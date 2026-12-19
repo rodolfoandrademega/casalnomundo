@@ -12,3 +12,5 @@ README.md
 analytics.json
 uploads
 *.log
+package.json
+.github

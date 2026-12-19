@@ -9,11 +9,17 @@ import os
 import threading
 import uuid
 from urllib.parse import unquote, urlparse
+from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parent
 DATA_FILE = ROOT / "conteudo.json"
 ANALYTICS_FILE = ROOT / "analytics.json"
 LOCK = threading.Lock()
+# Same policy as vercel.json, without upgrade-insecure-requests (local HTTP).
+CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; "
+       "img-src 'self' data: blob: https:; media-src 'self' blob: https:; "
+       "connect-src 'self' https://*.supabase.co wss://*.supabase.co; worker-src 'self'; manifest-src 'self'; "
+       "frame-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'")
 
 for env_file in (ROOT / ".env.local", ROOT / ".env"):
     if env_file.exists():
@@ -46,6 +52,22 @@ def public_config():
             "supabasePublishableKey": key if allowed else ""}
 
 
+def supabase_content():
+    """With Supabase configured, /api/content mirrors the production endpoint."""
+    config = public_config()
+    if not config["supabaseUrl"]:
+        return None
+    try:
+        request = Request(config["supabaseUrl"].rstrip("/") + "/rest/v1/site_content?id=eq.1&select=payload",
+                          headers={"apikey": config["supabasePublishableKey"], "Accept": "application/json"})
+        with urlopen(request, timeout=6) as response:
+            rows = json.loads(response.read().decode("utf-8"))
+        payload = rows[0].get("payload") if isinstance(rows, list) and rows else None
+        return payload if isinstance(payload, dict) else None
+    except (OSError, ValueError):
+        return None
+
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
@@ -58,7 +80,8 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header("Content-Security-Policy", "frame-ancestors 'none'; object-src 'none'; base-uri 'self'")
+        self.send_header("Content-Security-Policy", CSP)
+        self.send_header("Cross-Origin-Opener-Policy", "same-origin")
         self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
@@ -73,7 +96,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_error(404)
             return None
         private = {"api", "lib", "supabase", "tests", "node_modules"}
-        extensions = {".html", ".js", ".css", ".webmanifest", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".mp4", ".webm"}
+        extensions = {".html", ".js", ".css", ".webmanifest", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".mp4", ".webm", ".woff2"}
         if (any(part.startswith(".") for part in (*parts, *resolved_parts))
                 or any(part in private for part in (*parts, *resolved_parts))
                 or (route != "/" and (not target.is_file() or
@@ -137,6 +160,10 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_json(public_config())
             return
         if route == "/api/content":
+            remote = supabase_content()
+            if remote is not None:
+                self.send_json(remote)
+                return
             try:
                 self.send_json(json.loads(DATA_FILE.read_text(encoding="utf-8")))
             except (OSError, json.JSONDecodeError):
@@ -220,6 +247,12 @@ class Handler(SimpleHTTPRequestHandler):
         except (ValueError, json.JSONDecodeError, UnicodeDecodeError):
             self.send_json({"error": "invalid request"}, 400)
             return
+        if route in ("/api/track", "/api/location") and (os.environ.get("SUPABASE_URL") or os.environ.get("SUPABASE_PUBLISHABLE_KEY")):
+            # Local previews never write to the production reports.
+            self.send_json({"ok": True, "recorded": False}, 202)
+            return
+        if route == "/api/track" and payload.get("type") == "location":
+            route = "/api/location"
         today = date.today().isoformat()
         with LOCK:
             data = read_analytics()

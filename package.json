@@ -1,0 +1,11 @@
+{
+  "name": "casalnomundo",
+  "private": true,
+  "description": "MegaBio, Site e painel do Casal no Mundo",
+  "engines": {"node": ">=20"},
+  "scripts": {
+    "test": "JSDOM_MODULE=jsdom node --test tests/*.test.cjs && python3 -m unittest discover -s tests -p 'test_*.py'",
+    "test:setup": "npm install --no-save --no-audit --no-fund jsdom@31",
+    "dev": "python3 server.py"
+  }
+}

@@ -2,6 +2,15 @@
 
 Link page estática com painel de edição e relatórios. Em produção, o conteúdo, o login administrativo e os eventos de analytics usam Supabase. A Vercel serve os arquivos estáticos e `/api/config`.
 
+## Segurança e desempenho (dezembro de 2026)
+
+- **Bibliotecas no próprio domínio:** supabase-js 2.120.1, Leaflet 1.9.4, leaflet.heat 0.2.0 e as fontes (Inter, Montserrat, Manrope, Cormorant Garamond) ficam em `/vendor`, com a versão no nome do arquivo. Nenhuma página carrega scripts de CDNs externas. Para atualizar uma biblioteca, troque o arquivo e o nome versionado nas páginas.
+- **CSP rígida:** `script-src 'self'` bloqueia scripts inline e de terceiros. A lógica do painel saiu do `painel.html` e está em `panel-app.js`. Não adicione `<script>` inline nem atributos `onclick=`; o teste `tests/csp.test.cjs` falha se isso acontecer. Também foram adicionados `Cross-Origin-Opener-Policy` e `Strict-Transport-Security`.
+- **MegaBio mais rápida:** a página pública não baixa mais o supabase-js. O conteúdo vem de `/api/content`, servido pelo CDN da Vercel (alterações salvas aparecem em cerca de 15 segundos), e o `defaults.js` só é baixado se nenhum conteúdo salvo responder. No `/site`, o Supabase só é carregado na prévia (`?preview=1`). O mapa do painel carrega o Leaflet apenas quando aberto. Logos e fotos de `assets/` foram recomprimidos sem mudar os nomes.
+- **Relatórios protegidos:** os eventos dos visitantes passam por `/api/track`, que valida o formato, recusa outras origens e limita 60 eventos por minuto por visitante (o endereço IP é usado só como hash com chave e nunca é gravado). Para fechar o acesso direto à tabela e ativar o limite compartilhado, **depois do deploy** rode `supabase/tracking.sql` no SQL Editor. Ele usa `SUPABASE_SECRET_KEY` na Vercel. Com `pg_cron` ativo, o mesmo arquivo agenda a remoção diária de eventos com mais de 13 meses.
+- **Servidor local:** com o Supabase configurado, `/api/content` espelha o conteúdo de produção e os eventos locais não são gravados nos relatórios de produção.
+- **Testes:** `npm run test:setup` (instala o jsdom 31 sem alterar o projeto) e depois `npm test`.
+
 ## Recuperação de acesso
 
 O acesso nativo é o vínculo do usuário autenticado em `public.site_admins`, não uma senha fixa no código. Alterar a senha não muda esse vínculo. Se o login falhar, confira primeiro a disponibilidade do projeto e se `SUPABASE_URL` e a chave publicável na Vercel pertencem ao projeto correto. Uma resposta DNS `NXDOMAIN` do endereço configurado impede login e recuperação; confirme o estado do projeto no painel Supabase antes de trocar configurações. A mensagem de credenciais inválidas, sozinha, não comprova alteração de senha. A confirmação de alterações exige consultar os registros de autenticação do Supabase.

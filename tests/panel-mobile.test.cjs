@@ -95,7 +95,7 @@ async function panelSession(options){
   select(){return this},eq(){return this},order(){return this},lte(key,value){this.end=value;return this},gte(key,value){this.start=value;return this},async range(first,last){analyticsReads.push({first,last,start:this.start,end:this.end});return options.analyticsError?{error:{message:'unavailable'}}:{data:(options.events||[]).slice(first,last+1)}},async limit(){return {data:[]}},
   async maybeSingle(){return {data:table==='site_admins'?(options.native?{user_id:'test-id'}:null):table==='site_members'?{active:true,permissions:options.permissions||[]}:table==='site_content'?{payload:options.content||window.CNM_DEFAULT_DATA,updated_at:'2026-11-08T12:00:00Z'}:null};}
  }}};
- window.eval([...window.document.querySelectorAll('script:not([src])')].at(-1).textContent);
+ window.eval(fs.readFileSync(path.join(__dirname,'../panel-app.js'),'utf8'));
  await new Promise(setImmediate);return result;
 }
 test('restricted editor keeps only permitted mobile menu sections and cannot reveal JSON actions',{skip:!enabled},async()=>{
