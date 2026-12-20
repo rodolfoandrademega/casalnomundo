@@ -2,7 +2,7 @@
 -- Site images are public; only site administrators may upload them.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
-  'site-images', 'site-images', true, 5242880,
+  'site-images', 'site-images', true, 15728640,
   array['image/jpeg','image/png','image/webp','image/gif']
 )
 on conflict (id) do update set

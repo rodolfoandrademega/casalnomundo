@@ -29,7 +29,7 @@ class UploadTests(unittest.TestCase):
             self.assertEqual((Path(folder) / payload['url'].lstrip('/')).read_bytes(), png)
             self.assertEqual(self.request(b'invalid')[0], 415)
             self.assertEqual(self.request(b'<svg/>', 'image/svg+xml')[0], 415)
-            self.assertEqual(self.request(b'', length=6*1024*1024)[0], 413)
+            self.assertEqual(self.request(b'', length=16*1024*1024)[0], 413)
             self.assertEqual(self.request(png, origin='https://other.example')[0], 403)
             self.assertEqual(len(list((Path(folder) / 'uploads').iterdir())), 1)
 

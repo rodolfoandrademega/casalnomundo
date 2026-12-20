@@ -16,14 +16,16 @@ test('validates format, size and signature before any upload',async()=>{
   await assert.rejects(images.validate(new File(['<svg/>'],'x.svg',{type:'image/svg+xml'})),/JPG/);
   await assert.rejects(images.validate(new File(['not a png'],'x.png',{type:'image/png'})),/formato/);
   await assert.rejects(images.validate(new File([],'empty.png',{type:'image/png'})),/vazia/);
-  await assert.rejects(images.validate({size:5*1024*1024+1,type:'image/png'}),/5 MB/);
+  await assert.rejects(images.validate({size:15*1024*1024+1,type:'image/png'}),/15 MB/);
+  await assert.rejects(images.validate({size:40*1024*1024+1,type:'image/png'},{input:true}),/40 MB/);
+  await assert.rejects(images.validate({size:15*1024*1024+1,type:'image/gif'},{input:true}),/GIF.*15 MB/);
 });
 test('section formats fill photos without distortion and keep the entire product inside its frame',()=>{
  const images=setup();
  for(const section of ['profile','stay','destinations','highlights','products']){
   const format=images.FORMATS[section],box=images.placement(4000,2000,format);
   assert.equal(box.width/box.height,2);
-  if(section==='products'){assert(box.width<=format.width&&box.height<=format.height);assert.equal(box.y,250);}
+  if(section==='products'){assert(box.width<=format.width&&box.height<=format.height);assert.equal(box.y,(format.height-box.height)/2);}
   else{assert(box.width>=format.width&&box.height>=format.height);assert(box.x<=0&&box.y<=0);}
  }
 });
@@ -35,7 +37,7 @@ test('upload sends the resized file with the correct section and closes decoded 
  });
  const original=png(),client={storage:{from:()=>({upload:async(key,file)=>{uploaded={key,file};return {}},getPublicUrl:()=>({data:{publicUrl:'https://example.com/image.png'}})})}};
  await images.upload(original,{client,admin:true,section:'products'});
- assert.equal(frame.width,1000);assert.equal(frame.height,1000);assert.equal(draw[2],250);assert.equal(draw[3],1000);assert.equal(draw[4],500);
+ assert.equal(frame.width,1600);assert.equal(frame.height,1600);assert.equal(draw[2],400);assert.equal(draw[3],1600);assert.equal(draw[4],800);
  assert.notEqual(uploaded.file,original);assert.match(uploaded.key,/images\/products\//);assert(closed);
 });
 test('failed image decoding prevents upload while GIFs remain animated originals',async()=>{
@@ -112,5 +114,52 @@ test('website images use their own permission folder while preserving the image 
  const images=setup('example.com',undefined,{document:{createElement:()=>frame={getContext:()=>({fillRect(){},drawImage(){}}),toBlob(callback){callback(new Blob([Buffer.from('89504e470d0a1a0a00000000','hex')],{type:'image/png'}))}}}});
  const client={storage:{from:()=>({upload:async(key)=>{uploaded=key;return {}},getPublicUrl:()=>({data:{publicUrl:'https://example.com/site.png'}})})}};
  await images.upload(png(),{client,admin:true,section:'stay',storageSection:'website'});
- assert.match(uploaded,/^images\/website\//);assert.equal(frame.width,1000);assert.equal(frame.height,1000);
+ assert.match(uploaded,/^images\/website\//);assert.equal(frame.width,1600);assert.equal(frame.height,1600);
+});
+
+test('large photos are reduced in halves to a sharp, high-resolution frame and reported to the panel',async()=>{
+ const canvases=[];let info;
+ const images=setup('example.com',undefined,{
+  createImageBitmap:async()=>({width:8000,height:6000,close(){}}),
+  document:{createElement:()=>{const c={draws:[],getContext:()=>({fillRect(){},drawImage(...args){c.draws.push(args)}}),toBlob(callback,type,quality){c.requested=(c.requested||[]).concat([[type,quality]]);callback(new Blob([Buffer.from('89504e470d0a1a0a00000000','hex')],{type:'image/png'}))}};canvases.push(c);return c;}}
+ });
+ const client={storage:{from:()=>({upload:async()=>({}),getPublicUrl:()=>({data:{publicUrl:'https://example.com/p.png'}})})}};
+ await images.upload(png(),{client,admin:true,section:'profile',onPrepared:value=>info=value});
+ const output=canvases.at(-1);
+ assert.equal(output.width,2400);assert.equal(output.height,1600);
+ assert(canvases.length>=2,'downscaled in steps');for(const step of canvases.slice(0,-1))assert(step.width>=2400*1.05/1.0001||step.width>=2400);
+ assert.deepEqual(output.requested[0],['image/webp',.92],'WebP at high quality first');
+ assert.equal(info.sourceWidth,8000);assert.equal(info.width,2400);assert.equal(info.upscaleAvoided,false);assert.equal(info.cropped,true,'4:3 photo cropped to 3:2');
+ assert.match(images.describe(info),/8000 × 6000 px otimizada para 2400 × 1600 px/);
+});
+test('small photos are never enlarged and the panel suggests a better size',()=>{
+ const images=setup();
+ const small=images.plan(900,600,images.FORMATS.profile);
+ assert.equal(small.width,900);assert.equal(small.height,600);assert.equal(small.upscaleAvoided,true);
+ const product=images.plan(800,400,images.FORMATS.products);
+ assert.equal(product.width,800);assert.equal(product.height,800);assert.equal(product.box.y,200);
+ const message=images.describe({sourceWidth:900,sourceHeight:600,width:900,height:600,bytes:120000,originalBytes:300000,type:'image/webp',ideal:{width:2400,height:1600},upscaleAvoided:true,cropped:false,format:'Horizontal · 3:2'});
+ assert.match(message,/menor que o ideal \(2400 × 1600 px\)/);assert.match(message,/sem ampliar/);assert.match(message,/WebP/);
+ assert.match(images.describe({sourceWidth:3000,sourceHeight:3000,width:2400,height:1600,bytes:900000,originalBytes:6000000,type:'image/webp',ideal:{width:2400,height:1600},upscaleAvoided:false,cropped:true,format:'Horizontal · 3:2'}),/recortada no formato horizontal/);
+});
+test('site images keep their proportions without crop, padding or enlargement',()=>{
+ const images=setup();
+ assert.equal(images.formatFor('website').fit,'inside');
+ let target=images.plan(6000,2000,images.formatFor('website'));assert.equal(target.width,2400);assert.equal(target.height,800);
+ target=images.plan(1200,1800,images.formatFor(undefined));assert.equal(target.width,1200);assert.equal(target.height,1800);
+});
+test('iPhone HEIC photos are accepted as originals even when the browser omits their type, and converted on upload',async()=>{
+ const images=setup();
+ const heic=new File([Buffer.from('0000001c6674797068656963000000006d696631','hex')],'IMG_0001.HEIC',{type:''});
+ await images.validate(heic,{input:true});
+ await assert.rejects(images.validate(heic),/JPG/,'only converted images are stored');
+ await assert.rejects(images.validate(new File(['not heic'],'x.heic',{type:'image/heic'}),{input:true}),/formato/);
+ const failing=setup('example.com',undefined,{createImageBitmap:async()=>{throw new Error('decode')},URL:{createObjectURL:()=>'blob:x',revokeObjectURL(){}},Image:class{set src(_){setTimeout(()=>this.onerror())}}});
+ await assert.rejects(failing.prepare(heic,'stay'),/HEIC/);
+});
+test('photos with transparency keep it when the browser cannot encode WebP',async()=>{
+ const types=[];
+ const images=setup('example.com',undefined,{document:{createElement:()=>({getContext:()=>({fillRect(){},drawImage(){},getImageData:(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4)})}),toBlob(callback,type){types.push(type);callback(new Blob([Buffer.from('89504e470d0a1a0a00000000','hex')],{type:'image/png'}))}})}});
+ const result=await images.prepare(png(),'highlights');
+ assert.equal(result.type,'image/png');assert.deepEqual(types.slice(0,2),['image/webp','image/png'],'never JPEG for transparent images');
 });

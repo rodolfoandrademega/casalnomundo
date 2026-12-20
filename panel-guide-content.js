@@ -98,7 +98,7 @@
     colors,
     sectionTitle: 'Título público da seção. Deixe vazio para usar o nome padrão.',
     sectionEnabled: visible,
-    image: 'Escolha uma foto representativa. JPG, PNG, WebP ou GIF de até 5 MB, ou um link direto da imagem. Confira o recorte na prévia.',
+    image: 'Escolha uma foto representativa. JPG, PNG, WebP, HEIC ou GIF de até 40 MB, ou um link direto da imagem. A foto é otimizada automaticamente no tamanho ideal; confira o recorte na prévia.',
     video: 'Use um MP4 ou WebM de até 25 MB ou um link direto de vídeo compatível. A foto serve de capa e alternativa.',
     'record.active': visible,
     'record.title': 'Informe o nome específico do item. Esse texto identifica o cadastro e aparece no cartão.',

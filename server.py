@@ -203,7 +203,7 @@ class Handler(SimpleHTTPRequestHandler):
         except ValueError:
             self.send_json({"error": "invalid size"}, 400)
             return
-        max_size = (25 if video else 5) * 1024 * 1024
+        max_size = (25 if video else 15) * 1024 * 1024
         if not 0 < size <= max_size:
             self.send_json({"error": "file exceeds size limit"}, 413)
             return
