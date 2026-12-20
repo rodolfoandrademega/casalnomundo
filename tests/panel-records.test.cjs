@@ -1,11 +1,11 @@
 const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const enabled=!!process.env.JSDOM_MODULE;
-function fixture({allowed=true,failDelete=false}={}){
+function fixture({allowed=true,failDelete=false,onMove}={}){
  const {JSDOM}=require(process.env.JSDOM_MODULE),dom=new JSDOM(fs.readFileSync(path.join(__dirname,'../painel.html'),'utf8'),{runScripts:'outside-only',url:'https://example.com/admin'}),{window}=dom;
  window.structuredClone=structuredClone;window.document.body.classList.remove('auth-pending');window.document.getElementById('view-stay').classList.add('active');
  window.eval(fs.readFileSync(path.join(__dirname,'../profile-design.js'),'utf8'));
  window.eval(fs.readFileSync(path.join(__dirname,'../social-icons.js'),'utf8')); window.eval(fs.readFileSync(path.join(__dirname,'../contact-links.js'),'utf8'));window.eval(fs.readFileSync(path.join(__dirname,'../panel-records.js'),'utf8'));
  const data={stays:[{_id:'stay-one',title:'Hospedagem A',description:'Descrição',url:'https://example.com/a',image:''}],products:[{_id:'product-one',title:'Produto A',links:[{_id:'shop-one',label:'Loja A',url:'https://example.com/shop'}]}],destinations:[],highlights:[],socials:[]},trash=[],commits=[];
- const controller=window.CNM_RECORDS.create({main:window.document.querySelector('.main'),getData:()=>data,can:()=>allowed,isBusy:()=>false,notify(){},mediaField:()=>'',previewMedia(){},async onCommit(root,ref,item){commits.push({root,ref,item});if(ref)data[root]=data[root].map(row=>row._id===ref?item:row);else data[root].push(item);},async onDelete(root,item){if(failDelete)throw new Error('Falha segura');trash.push(structuredClone(item));data[root]=data[root].filter(row=>row._id!==item._id);}});
+ const controller=window.CNM_RECORDS.create({main:window.document.querySelector('.main'),getData:()=>data,can:()=>allowed,isBusy:()=>false,notify(){},mediaField:()=>'',previewMedia(){},async onCommit(root,ref,item){commits.push({root,ref,item});if(ref)data[root]=data[root].map(row=>row._id===ref?item:row);else data[root].push(item);},onMove,async onDelete(root,item){if(failDelete)throw new Error('Falha segura');trash.push(structuredClone(item));data[root]=data[root].filter(row=>row._id!==item._id);}});
  controller.renderAll();return {dom,window,data,trash,commits,controller,node:id=>window.document.getElementById(id)};
 }
 test('lists open an isolated editor and commit an edit only when Save item is submitted',{skip:!enabled},async()=>{
@@ -92,4 +92,27 @@ test('social icon selection previews, persists only on save and reopens with the
   assert.equal(f.data.socials[0].icon,'instagram');assert(f.window.document.querySelector('#view-socials .record-thumb [data-social-icon="instagram"]'));
   f.window.document.querySelector('[data-record-edit="socials"]').click();assert.equal(f.node('record-icon').value,'instagram');
  }finally{f.dom.window.close();}
+});
+test('arrows move one item at a time, stop at the edges and disappear while searching or sorting by name',{skip:!enabled},async()=>{
+ const moves=[];let data;const fx=fixture({async onMove(root,from,to){moves.push([root,from,to]);data[root].splice(to,0,...data[root].splice(from,1));}});data=fx.data;
+ const {dom,window,controller,node}=fx,doc=window.document;try{
+  assert.equal(doc.querySelectorAll('#view-stay [data-record-move]').length,0);
+  data.stays.push({_id:'stay-two',title:'Hospedagem B'});controller.renderAll();
+  const buttons=()=>[...doc.querySelectorAll('#view-stay [data-record-move]')];
+  assert.deepEqual(buttons().map(button=>button.disabled),[true,false,false,true]);
+  buttons()[1].click();await new Promise(setImmediate);
+  assert.deepEqual(moves,[['stays',0,1]]);assert.deepEqual(data.stays.map(item=>item.title),['Hospedagem B','Hospedagem A']);
+  assert.equal(doc.activeElement.getAttribute('aria-label'),'Mover Hospedagem A para antes');
+  const sort=doc.querySelector('#view-stay [data-record-sort]');sort.value='name';sort.dispatchEvent(new window.Event('change',{bubbles:true}));
+  assert.equal(buttons().length,0);
+ }finally{dom.window.close();}
+});
+test('editor shows only the field that matches the button type and keeps the other value',{skip:!enabled},()=>{
+ const {dom,window,node}=fixture();try{
+  window.document.querySelector('[data-record-edit="stays"]').click();
+  const body=node('record-dialog-body'),state=()=>Object.fromEntries([...body.querySelectorAll('[data-when]')].map(field=>[field.dataset.when,!field.hidden]));
+  assert.deepEqual(state(),{whatsapp:false,link:true});
+  const select=body.querySelector('[data-record-field="linkType"]');select.value='whatsapp';select.dispatchEvent(new window.Event('input',{bubbles:true}));
+  assert.deepEqual(state(),{whatsapp:true,link:false});assert.equal(node('record-url').value,'https://example.com/a');
+ }finally{dom.window.close();}
 });

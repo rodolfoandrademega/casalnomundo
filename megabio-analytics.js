@@ -94,6 +94,18 @@
     const tied=leaders(clicks),share=report.totalClicks?Math.round(clicks[0].count/report.totalClicks*100):0;
     return {title:tied.length>1?'Mais de uma divulgação merece atenção':'Um bom conteúdo para voltar a divulgar',text:`${leaderText(tied)} ${tied.length>1?'lideram':'lidera'} com ${number(clicks[0].count)} cliques ${tied.length>1?'cada':`e reúne ${share}% dos cliques registrados`}.`,action:clicks[0].count<10?'É um sinal inicial. Teste dar mais destaque e observe novos acessos antes de investir mais.':'Teste reforçar esse conteúdo nos seus canais e acompanhe se o interesse continua. Mais cliques não comprovam mais vendas.'};
   }
+  function headline(report){
+    const visits=count(report.totalVisits),clicks=count(report.totalClicks);
+    if(!visits)return {title:'Ainda não há visitas neste período',rate:'Compartilhe o link da MegaBio para começar a medir.'};
+    if(!clicks)return {title:'Há visitas, mas nenhum clique ainda',rate:'Confira se os primeiros itens da MegaBio têm foto e link.'};
+    const rate=Math.round(clicks/visits*100);
+    return {title:`${number(rate)} ${rate===1?'clique':'cliques'} a cada 100 visitas`,rate:'É o que a sua MegaBio rendeu no período escolhido.'};
+  }
+  // Soma os resultados de todos os links de um item (um produto pode ter várias lojas).
+  function itemStats(report,section,urls){
+    const ids=new Set(urls.map(url=>promotionId(section,url)).filter(Boolean)),sum=list=>(list||[]).reduce((total,row)=>ids.has(row.id)?total+count(row.count):total,0);
+    return ids.size?{clicks:sum(report.clicks),views:sum(report.promotionViews)}:null;
+  }
   function daysForChart(report,days,now=new Date()){
     const length=days==='all'?30:Math.min(30,Number(days));const start=new Date(rangeStart(length,now));
     return Array.from({length},(_,index)=>{const date=new Date(start.getTime()+index*86400000),key=dateKey(date);return {day:key,value:Object.hasOwn(report.visitsByDay||{},key)?count(report.visitsByDay[key]):report.truncated?null:0};});
@@ -129,11 +141,12 @@
         node('total-visits').textContent=number(report.totalVisits);node('total-clicks').textContent=number(report.totalClicks);node('total-promo-views').textContent=number((report.promotionViews||[]).reduce((sum,item)=>sum+count(item.count),0));
         node('analytics-updated').textContent='Atualizado às '+new Intl.DateTimeFormat('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:ZONE}).format(new Date());
         node('analytics-scope').textContent=options.local?'Modo local · totais acumulados':report.truncated?'Análise limitada aos 10 mil registros mais recentes do período.':'Dados registrados na MegaBio · período selecionado';
+        const lead=headline(report);node('home-headline').textContent=lead.title;node('home-rate').textContent=lead.rate;
         paintChart();paintAnswer();paintRanking();
       },
-      fail(){report=null;root.removeAttribute('aria-busy');node('refresh-overview').disabled=false;node('analytics-updated').textContent='Não foi possível atualizar';['total-visits','total-clicks','total-promo-views','traffic-total'].forEach(id=>node(id).textContent='—');node('traffic-chart').innerHTML='<p class="dashboard-empty">Dados indisponíveis. Tente atualizar novamente.</p>';node('traffic-chart').removeAttribute('aria-label');node('promotion-ranking-note').textContent='Dados indisponíveis. Atualize para tentar novamente.';node('promotion-ranking').innerHTML='<li class="dashboard-empty">Não foi possível carregar o ranking.</li>';node('assistant-title').textContent='Vamos tentar de novo';node('assistant-answer').textContent='Não consegui acessar os dados da sua MegaBio agora.';node('assistant-action').textContent='Toque em Atualizar para consultar novamente. Nenhuma recomendação será feita sem dados.';node('analytics-scope').textContent='';}
+      fail(){report=null;node('home-headline').textContent='Seus números não carregaram';node('home-rate').textContent='Toque em Atualizar para tentar de novo.';root.removeAttribute('aria-busy');node('refresh-overview').disabled=false;node('analytics-updated').textContent='Não foi possível atualizar';['total-visits','total-clicks','total-promo-views','traffic-total'].forEach(id=>node(id).textContent='—');node('traffic-chart').innerHTML='<p class="dashboard-empty">Dados indisponíveis. Tente atualizar novamente.</p>';node('traffic-chart').removeAttribute('aria-label');node('promotion-ranking-note').textContent='Dados indisponíveis. Atualize para tentar novamente.';node('promotion-ranking').innerHTML='<li class="dashboard-empty">Não foi possível carregar o ranking.</li>';node('assistant-title').textContent='Vamos tentar de novo';node('assistant-answer').textContent='Não consegui acessar os dados da sua MegaBio agora.';node('assistant-action').textContent='Toque em Atualizar para consultar novamente. Nenhuma recomendação será feita sem dados.';node('analytics-scope').textContent='';}
     };
   }
-  const api={promotionId,sectionForLegacy,catalog,fromEvents,fromLocal,splitEvents,splitLocal,ranking,answer,rangeStart,daysForChart,dashboard};
+  const api={promotionId,sectionForLegacy,catalog,fromEvents,fromLocal,splitEvents,splitLocal,ranking,answer,headline,itemStats,rangeStart,daysForChart,dashboard};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else window.CNM_ANALYTICS=api;
 })();

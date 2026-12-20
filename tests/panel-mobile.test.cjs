@@ -69,7 +69,7 @@ test('resize restores desktop navigation and native JSON actions without a stuck
  const {dom,window,node,resize}=fixture();try{
   node('mobile-menu-toggle').click();resize(false);
   assert.equal(node('panel-sidebar').inert,false);assert.equal(node('main-content').inert,false);assert.equal(node('mobile-header').inert,false);
-  assert(!node('panel-sidebar').hasAttribute('aria-modal'));assert(node('mobile-menu-backdrop').hidden);assert(node('data-actions').open);assert.equal(window.document.activeElement,window.document.querySelector('.menu button.active'));
+  assert(!node('panel-sidebar').hasAttribute('aria-modal'));assert(node('mobile-menu-backdrop').hidden);assert.equal(node('data-actions').open,false);assert.equal(window.document.activeElement,window.document.querySelector('.menu button.active'));
   resize(true);assert.equal(node('panel-sidebar').inert,true);assert.equal(node('data-actions').open,false);
  }finally{dom.window.close();}
 });
@@ -87,7 +87,7 @@ test('backdrop closes the drawer and JSON actions collapse after selection',{ski
 async function panelSession(options){
  const result=fixture(),{window}=result;const analyticsReads=[];result.analyticsReads=analyticsReads;
  window.structuredClone=structuredClone;window.fetch=async()=>({ok:false});
- for(const file of ['social-icons.js','contact-links.js','defaults.js','permissions.js','image-upload.js','profile-design.js','megabio-analytics.js','website-model.js','premium-preview.js','premium-editor.js','website-tutorial.js','website-editor.js','panel-records.js','native-center.js','report-reset.js','panel-guide-content.js','panel-guide.js'])window.eval(fs.readFileSync(path.join(__dirname,'..',file),'utf8'));
+ for(const file of ['social-icons.js','contact-links.js','defaults.js','permissions.js','image-upload.js','profile-design.js','megabio-analytics.js','website-model.js','premium-preview.js','premium-editor.js','website-tutorial.js','website-editor.js','panel-records.js','native-center.js','report-reset.js','panel-guide-content.js','panel-guide.js','panel-home.js','panel-command.js','panel-preview.js'])window.eval(fs.readFileSync(path.join(__dirname,'..',file),'utf8'));
  delete window.CNM_DEFAULT_DATA.website; // Legacy editor fixtures intentionally start before the portal starter.
  window.CNM_USERS={mount:async()=>{}};
  if(options.mapError)window.L={map(){throw new Error('Map container is not measurable');}};
@@ -369,7 +369,8 @@ test('report navigation separates Site and MegaBio and reuses a shared request f
   assert.equal(doc.querySelector('[data-menu-group="reports"]').hidden,false);
   assert.equal(doc.querySelector('[data-menu-group="megabio"]').hidden,true);
   const totals=id=>[...node(id).querySelectorAll('dd')].map(el=>el.textContent);
-  assert.deepEqual(totals('overview-channels'),['2','1','0','1','1']);
+  assert.deepEqual(['total-visits','total-clicks','total-promo-views','total-site-visits'].map(id=>node(id).textContent),['2','1','0','1']);
+  assert.equal(node('total-site-note').textContent,'1 clique nos botões do Site');
   doc.querySelector('[data-view="reports-general"]').click();
   await new Promise(setImmediate);
   assert.deepEqual(totals('general-channels'),['2','1','0','1','1']);
@@ -411,4 +412,35 @@ test('Site submenus focus the corresponding editor area and preserve its draft',
   assert(doc.querySelector('[data-menu-group="reports"]').hidden);
   assert.equal(doc.querySelector('.sidebar-actions a[href="/site"]').textContent.trim(),'Visitar Site');
  }finally{dom.window.close();}
+});
+
+test('quick search opens only permitted screens and items, and the address keeps the current screen',{skip:!enabled},async()=>{
+ const {dom,window,node}=await panelSession({permissions:['destinations']});try{
+  const doc=window.document,press=(target,key,extra={})=>target.dispatchEvent(new window.KeyboardEvent('keydown',{key,bubbles:true,cancelable:true,...extra}));
+  assert.equal(window.location.hash,'#destinations');
+  press(doc,'k',{ctrlKey:true});assert(doc.querySelector('.command-dialog').open);
+  const options=()=>[...doc.querySelectorAll('#command-list [role=option]')].map(el=>el.textContent);
+  assert(options().length);assert(options().every(text=>/destino/i.test(text)),options().join('|'));
+  const input=node('command-input');input.value='adicionar';input.dispatchEvent(new window.Event('input',{bubbles:true}));
+  assert.equal(options().length,1);press(input,'Enter');
+  assert(!doc.querySelector('.command-dialog').open);assert(node('record-dialog').open);
+ }finally{dom.window.close();}
+});
+test('quick search stays closed on the login screen',{skip:!enabled},async()=>{
+ const {dom,window}=await panelSession({permissions:[]});try{
+  window.document.body.classList.add('auth-pending');
+  window.document.dispatchEvent(new window.KeyboardEvent('keydown',{key:'k',ctrlKey:true,bubbles:true}));
+  assert(!window.document.querySelector('.command-dialog').open);
+ }finally{dom.window.close();}
+});
+test('unsaved edits mark the page and ask before leaving',{skip:!enabled},async()=>{
+ const {dom,window,node}=await panelSession({permissions:['profile']});try{
+  const leave=()=>{const event=new window.Event('beforeunload',{cancelable:true});window.dispatchEvent(event);return event.defaultPrevented;};
+  assert.equal(leave(),false);
+  const field=node('view-profile').querySelector('input[type=text],input:not([type])');field.value='Outro nome';field.dispatchEvent(new window.Event('input',{bubbles:true}));
+  assert(window.document.body.classList.contains('has-unsaved'));assert.equal(node('save-status').textContent,'Alterações não salvas');assert.equal(leave(),true);
+ }finally{dom.window.close();}
+});
+test('JSON file input never shows as a raw control',{skip:!enabled},async()=>{
+ const {dom,node}=await panelSession({native:true});try{assert.equal(node('import-file').hidden,true);}finally{dom.window.close();}
 });

@@ -1,7 +1,7 @@
 (() => {
   const step = (title, text, target, fields, open) => ({title, text, target, fields, open});
   const collection = (example, extra = []) => [
-    step('Encontre ou crie um item', 'Use a busca e a ordenação para encontrar cadastros. A ordenação aqui não muda a ordem pública. Abra Editar em um item ou comece um novo.', '[data-record-search]', '.collection-toolbar'),
+    step('Encontre ou crie um item', 'Use a busca e a ordenação para encontrar cadastros. Arraste os cartões ou use as setas para mudar a ordem na MegaBio. Abra Editar em um item ou comece um novo.', '[data-record-search]', '.collection-toolbar'),
     step('Preencha o cadastro', example, '[data-record-add]', null, true),
     ...extra,
     step('Revise e salve', 'Confira o destino do botão e a visibilidade. Salvar item atualiza a MegaBio. Use Ocultar para retirar temporariamente ou Excluir para mover à lixeira.', '[data-record-edit], [data-record-add]')

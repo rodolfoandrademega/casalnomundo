@@ -205,6 +205,15 @@ Em instalações que já executaram a versão anterior de `access.sql`, execute 
 
 Com um acesso nativo, abra **Usuários e permissões**, marque **Criar usuários** no cadastro desejado e salve. Libere também as seções que esse cadastro poderá conceder às novas contas. O criador verá o formulário de cadastro com apenas essas seções. A API verifica seu acesso ativo e recusa concessões maiores, incluindo a tentativa de delegar **Criar usuários**. Consultar todos os usuários, alterar permissões existentes, desativar contas e importar/exportar JSON continuam exclusivos dos nativos.
 
+## Organização do painel
+
+- **Visão geral** reúne atalhos para adicionar conteúdo, os números do período e **O que falta resolver**: itens visíveis sem foto, link ou descrição, e fotos de outros sites que deixaram de abrir. A regra fica em `panel-home.js`.
+- **Busca rápida** (`Ctrl+K` ou `⌘K`) abre telas, cadastros e ações, sempre conforme as permissões (`panel-command.js`).
+- `Ctrl+S` ou `⌘S` salva. O painel avisa antes de fechar a página com alterações não salvas, e o endereço guarda a tela aberta (`/admin#destinations`).
+- As listas são cartões com foto e cliques do período. Arrastar um cartão ou usar as setas muda a ordem na MegaBio e salva na hora, com a lista em **Ordem na MegaBio** e sem busca ativa.
+- A **Visão geral** e o editor de itens mostram a MegaBio real (`panel-preview.js`), com o CSS público, em um iframe sem scripts. A marcação repete a de `app.js`; ao mudar uma, mude a outra: `tests/panel-preview.test.cjs` falha se ficarem diferentes.
+- O visual fica em `panel.css` (cores em variáveis, temas claro e escuro, estrutura) e `panel-base.css` (componentes). Coral é reservado para salvar e criar; azul-mar indica seleção.
+
 ## Painel no celular
 
 Até 760 px, o painel usa um cabeçalho com o botão **Menu**, que abre a navegação lateral. O menu fecha ao escolher uma seção, tocar no fundo ou pressionar Escape; o foco fica dentro dele enquanto está aberto. Os itens continuam respeitando as permissões do usuário. A barra inferior mantém **Salvar alterações** e o estado de salvamento visíveis; importar/exportar JSON fica em **Mais ações**, somente para nativos. Contas sem edição de conteúdo não exibem essa barra.
