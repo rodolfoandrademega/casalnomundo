@@ -13,15 +13,33 @@
   <link rel="stylesheet" href="/vendor/fonts/fonts.css">
   <link rel="stylesheet" href="/button-design.css?v=professional-20261109">
   <link rel="stylesheet" href="/megabio.css?v=social-grid-20261115">
+  <link rel="stylesheet" href="/megabio-loader.css?v=loader-20261220">
+  <noscript><style>.cnm-loader{display:none!important}</style></noscript>
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/apple-touch-icon.png"><link rel="manifest" href="/megabio.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Casal no Mundo"><link rel="stylesheet" href="/brand.css?v=mobile-workspace-20261111">
 </head>
 <body>
+  <div class="cnm-loader" id="megabio-loader">
+    <div class="cnm-loader__inner">
+      <div class="cnm-logo" aria-hidden="true">
+        <div class="cnm-l cnm-pop">
+          <div class="cnm-pulse"></div>
+          <div class="cnm-disk"></div>
+          <div class="cnm-l cnm-globe"><div class="cnm-l cnm-spin"><img class="cnm-l" src="/assets/brand/loader/cont.png" alt=""><img class="cnm-l" src="/assets/brand/loader/cont.png" alt=""><img class="cnm-l" src="/assets/brand/loader/cont.png" alt=""></div></div>
+          <img class="cnm-l cnm-ring" src="/assets/brand/loader/ring.png" alt="">
+        </div>
+        <img class="cnm-l cnm-arc" src="/assets/brand/loader/arc.png" alt="">
+        <div class="cnm-l cnm-orbit"><img class="cnm-l cnm-bob" src="/assets/brand/loader/plane.png" alt=""></div>
+        <div class="cnm-l cnm-word"><img class="cnm-l cnm-rise" src="/assets/brand/loader/c.png" alt=""><img class="cnm-l cnm-rise" src="/assets/brand/loader/a1.png" alt=""><img class="cnm-l cnm-rise" src="/assets/brand/loader/s.png" alt=""><img class="cnm-l cnm-rise" src="/assets/brand/loader/a2.png" alt=""><img class="cnm-l cnm-rise" src="/assets/brand/loader/l.png" alt=""></div>
+        <img class="cnm-l cnm-write" src="/assets/brand/loader/script.png" alt="">
+      </div>
+      <p id="page-load-status" class="cnm-loader__status" role="status">Carregando MegaBio…</p>
+    </div>
+  </div>
   <a class="skip-link" href="#identity">Ir para os links</a>
   <main class="page">
     <header class="hero" id="hero" aria-label="Capa da MegaBio" hidden></header>
     <section class="identity" id="identity" tabindex="-1"></section>
     <nav class="bio-navigation" id="bio-navigation" aria-label="Navegar pelas seções da MegaBio" hidden></nav>
-    <p id="page-load-status" role="status">Carregando MegaBio…</p>
     <section class="section" data-section="Hospedagens" data-bio-section="stays" aria-labelledby="stay-title"><div class="section-heading"><h2 id="stay-title">Onde ficar</h2><span>Hospedagens selecionadas</span></div><div class="stay-list" id="stays"></div></section>
     <section class="section" data-section="Destinos" data-bio-section="destinations" aria-labelledby="places-title"><div class="section-heading"><h2 id="places-title">Explore por perto</h2><span>Destinos selecionados</span></div><div class="destination-grid" id="destination-grid"></div></section>
     <section class="section" data-section="Destaques" data-bio-section="highlights" aria-labelledby="highlight-title"><div class="section-heading"><h2 id="highlight-title">Destaques</h2></div><div class="highlight-list" id="highlights"></div></section>
@@ -34,6 +52,7 @@
   <script defer src="megabio-analytics.js"></script>
   <script defer src="promotion-observer.js"></script>
   <script defer src="/social-icons.js?v=social-icons-20261115"></script>
+  <script defer src="/megabio-loader.js?v=loader-20261220"></script>
   <script defer src="app.js?v=fast-20261219"></script>
 <script defer src="/pwa.js?v=brand-20261111"></script></body>
 </html>

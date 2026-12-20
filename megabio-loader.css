@@ -1,0 +1,39 @@
+/* Tela de carregamento da MegaBio: logo animado do Casal no Mundo.
+   Camadas em /assets/brand/loader/ (900x413, mesma posição do logo original). */
+@property --cnm-a{syntax:'<angle>';inherits:false;initial-value:360deg}
+@property --cnm-r{syntax:'<angle>';inherits:false;initial-value:360deg}
+.cnm-loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#fff;transition:opacity .45s ease,visibility .45s ease,transform .45s ease;animation:cnm-failsafe 0s 15s forwards}
+.cnm-loader.is-done{opacity:0;visibility:hidden;pointer-events:none;transform:scale(1.03)}
+@keyframes cnm-failsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
+.cnm-loader__inner{display:flex;flex-direction:column;align-items:center;gap:22px;width:min(82vw,440px)}
+.cnm-logo{position:relative;width:100%;aspect-ratio:900/413;container-type:inline-size}
+.cnm-logo *{--u:calc(100cqw / 900)}
+.cnm-l{position:absolute;left:0;top:0;width:100%;height:100%;display:block;max-width:none}
+.cnm-pop{transform-origin:calc(var(--u)*261) calc(var(--u)*237);animation:cnm-pop .65s cubic-bezier(.2,.9,.3,1.25) both}
+.cnm-pulse{position:absolute;left:calc(var(--u)*93);top:calc(var(--u)*69);width:calc(var(--u)*336);height:calc(var(--u)*336);border:2px solid rgba(23,23,23,.2);border-radius:50%;opacity:0;animation:cnm-pulse 1.1s .35s ease-out both}
+.cnm-disk{position:absolute;left:calc(var(--u)*97);top:calc(var(--u)*73);width:calc(var(--u)*328);height:calc(var(--u)*328);border-radius:50%;background:#f0e5de}
+.cnm-globe{clip-path:circle(calc(var(--u)*165) at calc(var(--u)*261) calc(var(--u)*237))}
+.cnm-spin{animation:cnm-spin 1.3s .1s cubic-bezier(.15,.6,.2,1) both}
+.cnm-spin .cnm-l:nth-child(2){left:calc(var(--u)*330)}.cnm-spin .cnm-l:nth-child(3){left:calc(var(--u)*660)}
+.cnm-ring{--cnm-r:360deg;-webkit-mask-image:conic-gradient(from 200deg at calc(var(--u)*261) calc(var(--u)*237),#000 var(--cnm-r),transparent calc(var(--cnm-r) + 1deg));mask-image:conic-gradient(from 200deg at calc(var(--u)*261) calc(var(--u)*237),#000 var(--cnm-r),transparent calc(var(--cnm-r) + 1deg));animation:cnm-ring .9s .05s cubic-bezier(.6,0,.3,1) both}
+.cnm-arc{--cnm-a:360deg;-webkit-mask-image:conic-gradient(from 226deg at calc(var(--u)*261) calc(var(--u)*237),#000 var(--cnm-a),transparent calc(var(--cnm-a) + 2deg));mask-image:conic-gradient(from 226deg at calc(var(--u)*261) calc(var(--u)*237),#000 var(--cnm-a),transparent calc(var(--cnm-a) + 2deg));animation:cnm-arc 1s .55s cubic-bezier(.55,.05,.25,1) both}
+.cnm-orbit{transform-origin:calc(var(--u)*261) calc(var(--u)*237);animation:cnm-orbit 1s .55s cubic-bezier(.55,.05,.25,1) both}
+.cnm-bob{animation:cnm-bob 2.4s 2.4s ease-in-out infinite}
+.cnm-word{clip-path:inset(31.5% 0 43% 0)}
+.cnm-rise{animation:cnm-rise .55s cubic-bezier(.3,.7,.4,1.35) both}
+.cnm-rise:nth-child(1){animation-delay:1.05s}.cnm-rise:nth-child(2){animation-delay:1.13s}.cnm-rise:nth-child(3){animation-delay:1.21s}.cnm-rise:nth-child(4){animation-delay:1.29s}.cnm-rise:nth-child(5){animation-delay:1.37s}
+.cnm-write{animation:cnm-write .85s 1.45s cubic-bezier(.45,.1,.4,1) both}
+.cnm-loader__status{margin:0;padding:0;font-size:13px;letter-spacing:.02em;color:var(--muted,#686868);animation:cnm-fade .4s 2.6s both}
+@keyframes cnm-pop{from{transform:scale(0) rotate(-40deg)}}
+@keyframes cnm-pulse{0%{opacity:.9;transform:scale(.9)}100%{opacity:0;transform:scale(1.7)}}
+@keyframes cnm-spin{from{transform:translateX(calc(var(--u)*-660))}}
+@keyframes cnm-ring{from{--cnm-r:0deg}}
+@keyframes cnm-arc{from{--cnm-a:0deg}to{--cnm-a:162deg}}
+@keyframes cnm-orbit{0%{transform:rotate(-160deg) scale(.7);opacity:0}10%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes cnm-bob{50%{transform:translateY(calc(var(--u)*-6))}}
+@keyframes cnm-rise{from{transform:translateY(calc(var(--u)*110))}}
+@keyframes cnm-write{from{clip-path:inset(0 calc(var(--u)*448) 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes cnm-fade{from{opacity:0}}
+/* Visitas repetidas na mesma sessão e quem prefere menos movimento: logo parado, sem espera. */
+.cnm-loader.is-quick *,.cnm-loader.is-quick .cnm-loader__status{animation:none}
+@media (prefers-reduced-motion:reduce){.cnm-loader *{animation:none!important}.cnm-loader{transition:none}}
