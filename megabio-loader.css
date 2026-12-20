@@ -2,7 +2,7 @@
    Camadas em /assets/brand/loader/ (900x413, mesma posição do logo original). */
 @property --cnm-a{syntax:'<angle>';inherits:false;initial-value:360deg}
 @property --cnm-r{syntax:'<angle>';inherits:false;initial-value:360deg}
-.cnm-loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#fff;transition:opacity .45s ease,visibility .45s ease,transform .45s ease;animation:cnm-failsafe 0s 15s forwards}
+.cnm-loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#fff;transition:opacity .45s ease,visibility .45s ease,transform .45s ease;animation:cnm-failsafe 0s 20s forwards}
 .cnm-loader.is-done{opacity:0;visibility:hidden;pointer-events:none;transform:scale(1.03)}
 @keyframes cnm-failsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
 .cnm-loader__inner{display:flex;flex-direction:column;align-items:center;gap:22px;width:min(82vw,440px)}
@@ -34,6 +34,8 @@
 @keyframes cnm-rise{from{transform:translateY(calc(var(--u)*110))}}
 @keyframes cnm-write{from{clip-path:inset(0 calc(var(--u)*448) 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes cnm-fade{from{opacity:0}}
-/* Visitas repetidas na mesma sessão e quem prefere menos movimento: logo parado, sem espera. */
-.cnm-loader.is-quick *,.cnm-loader.is-quick .cnm-loader__status{animation:none}
+/* Quem prefere menos movimento: logo parado, sem espera. */
+/* A animação só começa quando todas as partes do logo carregaram (o megabio-loader.js põe .is-playing). */
+.cnm-loader:not(.is-playing) .cnm-logo{visibility:hidden}
+.cnm-loader:not(.is-playing) *{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.cnm-loader *{animation:none!important}.cnm-loader{transition:none}}
