@@ -163,3 +163,13 @@ test('photos with transparency keep it when the browser cannot encode WebP',asyn
  const result=await images.prepare(png(),'highlights');
  assert.equal(result.type,'image/png');assert.deepEqual(types.slice(0,2),['image/webp','image/png'],'never JPEG for transparent images');
 });
+test('browsers that reject the orientation option (Firefox, older Safari) fall back to a regular image decode',async()=>{
+ let fallback=false;
+ const images=setup('example.com',undefined,{
+  createImageBitmap:async(file,options)=>{if(options)throw new TypeError('imageOrientation not supported');return {width:3000,height:2000,close(){}};},
+  URL:{createObjectURL:()=>'blob:photo',revokeObjectURL(){}},
+  Image:class{constructor(){this.naturalWidth=3000;this.naturalHeight=2000;}set src(_){fallback=true;setTimeout(()=>this.onload());}}
+ });
+ const result=await images.prepare(png(),'stay');
+ assert(fallback,'decoded with an <img> element');assert.equal(result.cnmInfo.width,1600);assert.equal(result.cnmInfo.sourceWidth,3000);
+});
