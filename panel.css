@@ -171,6 +171,24 @@ select:not(.destination-select select) { appearance: none; padding-right: 34px !
 .record-order button:disabled { opacity: .25; cursor: default; }
 :is(.record-icon, .record-order) svg { width: 18px; height: 18px; }
 .button.record-trash { border-color: transparent; background: transparent; color: var(--coral-text); }
+/* Cards / list toggle for the collections (panel only). */
+.record-layout-toggle { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.record-layout-toggle button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 11px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font: 500 13px Inter, sans-serif; cursor: pointer; }
+.record-layout-toggle button svg { width: 16px; height: 16px; }
+.record-layout-toggle button:hover { color: var(--ink); }
+.record-layout-toggle button[aria-pressed=true] { background: var(--surface-2); color: var(--ink); font-weight: 600; box-shadow: inset 0 0 0 1px var(--line); }
+.record-layout-toggle button:focus-visible { outline: 2px solid var(--sea); outline-offset: 1px; }
+.record-list[data-layout=list] { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.record-list[data-layout=list] .record-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: center; box-shadow: none; }
+.record-list[data-layout=list] .record-thumb { height: 100%; min-height: 72px; aspect-ratio: auto; }
+.record-list[data-layout=list] .record-place { top: 6px; left: 6px; min-width: 22px; height: 22px; font-size: 12px; }
+.record-list[data-layout=list] .record-summary { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 190px; align-items: center; gap: 4px 18px; padding: 10px 16px; }
+.record-list[data-layout=list] .record-summary h3 { -webkit-line-clamp: 1; }
+.record-list[data-layout=list] .record-thumb > span:not(.record-place):not(.social-icon) { padding: 0 6px; font-size: 11px; line-height: 1.3; text-align: center; }
+.record-list[data-layout=list] .record-summary p { margin: 0; }
+.record-list[data-layout=list] .record-facts { margin: 0; justify-content: flex-start; gap: 14px; white-space: nowrap; }
+.record-list[data-layout=list] .record-actions { padding: 8px 10px 8px 0; }
+.record-list[data-layout=list] .record-actions > .button { margin-right: 6px; }
 [data-list=socials] .record-row { flex-direction: row; flex-wrap: wrap; align-items: center; }
 [data-list=socials] .record-thumb { width: 46px; margin: 14px 0 0 16px; aspect-ratio: 1; border-radius: 12px; }
 [data-list=socials] .record-thumb svg { width: 22px; height: 22px; }
@@ -450,6 +468,14 @@ body.auth-pending .layout { display: none; }
   .record-summary { padding: 12px 14px; }
   .record-actions > .button { min-height: 44px; padding-inline: 20px; }
   .record-icon, .record-order button { width: 44px; height: 44px; }
+  .record-layout-toggle { flex: 0 0 auto; }
+  .record-layout-toggle button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .record-layout-toggle button { min-height: 44px; padding: 0 12px; }
+  .record-list[data-layout=list] .record-row { grid-template-columns: 64px minmax(0, 1fr); }
+  .record-list[data-layout=list] .record-thumb { min-height: 64px; }
+  .record-list[data-layout=list] .record-summary { display: block; padding: 10px 12px; }
+  .record-list[data-layout=list] .record-facts { justify-content: flex-start; margin-top: 4px; }
+  .record-list[data-layout=list] .record-actions { padding: 6px 8px; }
   .record-dialog form { height: calc(100dvh - 24px); max-height: none; }
   .record-dialog { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
   .record-dialog-body, .record-dialog-header { padding: 16px; }

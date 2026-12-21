@@ -116,3 +116,18 @@ test('editor shows only the field that matches the button type and keeps the oth
   assert.deepEqual(state(),{whatsapp:true,link:false});assert.equal(node('record-url').value,'https://example.com/a');
  }finally{dom.window.close();}
 });
+test('each section switches between cards and a compact list, remembered in this browser without touching the content',{skip:!enabled},async()=>{
+ const {dom,window,data,commits}=fixture();try{
+  const list=()=>window.document.querySelector('#view-stay [data-list="stays"]'),button=layout=>window.document.querySelector(`#view-stay [data-record-layout="${layout}"]`);
+  assert.equal(list().dataset.layout,'cards');assert.equal(button('cards').getAttribute('aria-pressed'),'true');
+  button('list').click();
+  assert.equal(list().dataset.layout,'list');assert.equal(button('list').getAttribute('aria-pressed'),'true');assert.equal(window.document.activeElement,button('list'));
+  assert.equal(window.document.querySelectorAll('#view-stay .record-row').length,1);
+  assert.deepEqual(JSON.parse(window.localStorage.getItem('cnm.panelRecordLayout.v1')),{stays:'list'});
+  const products=window.document.querySelector('[data-list="products"]');if(products)assert.equal(products.dataset.layout,'cards','other sections keep their own choice');
+  assert.equal(window.document.querySelector('[data-record-layout-root="socials"]'),null,'social networks keep their compact rows');
+  assert.equal(commits.length,0);assert.equal(data.stays.length,1);
+  window.localStorage.setItem('cnm.panelRecordLayout.v1','not json');
+ }finally{dom.window.close();}
+ const second=fixture();try{assert.equal(second.window.document.querySelector('[data-list="stays"]').dataset.layout,'cards','invalid saved values fall back to cards');}finally{second.dom.window.close();}
+});
