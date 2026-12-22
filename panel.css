@@ -498,3 +498,4 @@ body.auth-pending .layout { display: none; }
   .login-back { top: 20px; left: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { .sidebar, .panel-theme-track::after { transition: none; } }
+.trash-unknown { margin: 8px 0 0; padding: 8px 10px; border-left: 3px solid var(--coral-text); border-radius: 6px; background: var(--surface-2); color: var(--ink); font-size: 13px; }

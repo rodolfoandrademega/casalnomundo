@@ -2,6 +2,14 @@
 
 Link page estática com painel de edição e relatórios. Em produção, o conteúdo, o login administrativo e os eventos de analytics usam Supabase. A Vercel serve os arquivos estáticos e `/api/config`.
 
+## Auditoria de segurança (22/12/2026)
+
+Testado no ar, sem login, em casalnomundo.com.br e no Supabase com a chave pública:
+
+- **Protegido:** arquivos internos (.env, .git, SQL, testes, README, server.py) não são publicados; cabeçalhos de segurança e CSP ativos; painel com `noindex`; proteção contra robôs da Vercel ativa; visitantes não leem usuários, permissões, lixeira, histórico, relatórios nem os originais premium; todas as funções do painel recusam visitantes; a gravação direta de eventos está fechada (tracking.sql aplicado).
+- **Corrigido em `supabase/security-hardening.sql` (rodar no SQL Editor):** a função interna `megabio_capture_items` podia ser chamada por qualquer visitante e criar itens falsos na Lixeira e no histórico. O arquivo fecha essa e as demais funções internas, e lista itens sem autor para conferência. O painel passou a marcar esses itens como "Origem desconhecida" e pede confirmação com aviso antes de recuperar.
+- **Ajustes no painel do Supabase:** desligar "Allow new users to sign up" (Authentication › Sign In / Providers); contas novas continuam sendo criadas pelo painel em Usuários e permissões. Recomendado também ativar MFA para os acessos nativos e conferir que as Redirect URLs aceitam só o domínio casalnomundo.com.br.
+
 ## Segurança e desempenho (dezembro de 2026)
 
 - **Bibliotecas no próprio domínio:** supabase-js 2.120.1, Leaflet 1.9.4, leaflet.heat 0.2.0 e as fontes (Inter, Montserrat, Manrope, Cormorant Garamond) ficam em `/vendor`, com a versão no nome do arquivo. Nenhuma página carrega scripts de CDNs externas. Para atualizar uma biblioteca, troque o arquivo e o nome versionado nas páginas.
