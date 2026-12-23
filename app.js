@@ -11,9 +11,9 @@
   const placeholder=(alt,cls='')=>`<div class="media-placeholder ${esc(cls)}" role="img" aria-label="${esc(alt||'Imagem indisponível')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 6-6 4 4 3-3 5 5"/></svg></div>`;
   const image = (src, alt, cls = '') => safeUrl(src)?`<img${cls ? ` class="${esc(cls)}"` : ''} src="${esc(safeUrl(src))}" alt="${esc(alt || '')}" loading="lazy" decoding="async">`:placeholder(alt,cls);
   const seenPromotions=new Set();let stopPromotionObserver=()=>{};
-  const anchor = (url, content, cls = '', trackId = '', label = '') => {
+  const anchor = (url, content, cls = '', trackId = '', label = '', trackingUrl = '') => {
     const href=safeUrl(url);if(!href)return `<div class="${esc(cls)} is-unlinked">${content}</div>`;
-    const section=window.CNM_ANALYTICS.sectionForLegacy(trackId),promotion=window.CNM_ANALYTICS.promotionId(section,url),id=promotion||trackId;
+    const section=window.CNM_ANALYTICS.sectionForLegacy(trackId),promotion=window.CNM_ANALYTICS.promotionId(section,trackingUrl||url),id=promotion||trackId;
     return `<a${cls ? ` class="${esc(cls)}"` : ''} href="${esc(safeUrl(url))}"${id ? ` data-track="${esc(id)}" data-label="${esc(label)}"` : ''}${promotion?` data-promotion="${esc(promotion)}"`:''} target="_blank" rel="noopener noreferrer">${content}</a>`;
   };
 
@@ -33,7 +33,7 @@
     document.querySelector('#identity').innerHTML = `<p class="eyebrow">${esc(d.profile?.eyebrow || '')}</p><h1>${esc(d.profile?.name || 'MegaBio')}</h1><p class="subline">${esc(d.profile?.subtitle || '')}</p>`;
 
     const stays = d.stays || (d.stay ? [d.stay] : []);
-    document.querySelector('#stays').innerHTML = stays.map((s,i) => s.active===false?'':anchor(destination(s), `${image(s.image, s.title, 'stay-photo')}<div class="stay-copy"><span class="label">${esc(s.label || '')}</span><strong class="stay-title">${esc(s.title || '')}</strong><p>${esc(s.description || '')}</p><span class="facts">${(s.facts || []).map(f => `<span>${esc(f)}</span>`).join('')}</span></div>`, 'stay', `stay_${i}`, s.title || 'Hospedagem')).join('');
+    document.querySelector('#stays').innerHTML = stays.map((s,i) => { if (s.active===false) return ''; const kind = contactLinks.stayLabels(s); return anchor(contactLinks.stayDestination(s), `${image(s.image, s.title, 'stay-photo')}<div class="stay-copy">${kind.badge ? `<span class="stay-badge stay-badge--${kind.type}">${esc(kind.badge)}</span>` : ''}<span class="label">${esc(s.label || '')}</span><strong class="stay-title">${esc(s.title || '')}</strong><p>${esc(s.description || '')}</p><span class="facts">${(s.facts || []).map(f => `<span>${esc(f)}</span>`).join('')}</span>${kind.cta ? `<span class="stay-cta">${esc(kind.cta)} <span aria-hidden="true">→</span></span>` : ''}</div>`, `stay stay--${kind.type}`, `stay_${i}`, s.title || 'Hospedagem', contactLinks.stayTrackingUrl(s, i)); }).join('');
 
     document.querySelector('#destination-grid').innerHTML = (d.destinations || []).map((x,i) => x.active===false?'':anchor(destination(x), `${image(x.image, x.title)}<div class="destination-copy"><h3>${esc(x.title || '')}</h3><p>${esc(x.description || '')}</p><span class="more">${esc(x.linkLabel || 'Guia do destino')} ↗</span></div>`, 'destination', `destination_${i}`, x.title)).join('');
 

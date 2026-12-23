@@ -17,7 +17,8 @@
   function rangeStart(days,now=new Date()){if(days==='all')return null;const day=dateKey(now);return new Date(new Date(day+'T00:00:00-03:00').getTime()-(Number(days)-1)*86400000).toISOString();}
   function catalog(content={}){
     const items=[];const add=(section,url,label)=>{const id=promotionId(section,url);if(id&&!items.some(item=>item.id===id))items.push({id,section,label:String(label||sectionNames[section])});};
-    (content.stays||[]).forEach(item=>add('stay',item.url,item.title));
+    const contactApi=typeof window!=='undefined'&&window.CNM_CONTACT?window.CNM_CONTACT:(typeof require==='function'?require('./contact-links'):null);
+    (content.stays||[]).forEach((item,index)=>add('stay',contactApi?.stayTrackingUrl?contactApi.stayTrackingUrl(item,index):item.url,item.title));
     (content.destinations||[]).forEach(item=>add('destinations',item.url,item.title));
     (content.highlights||[]).forEach(item=>add('highlights',item.url,item.title));
     (content.products||[]).forEach(item=>(item.links||[]).forEach(link=>add('products',link.url,`${item.title} · ${link.label}`)));

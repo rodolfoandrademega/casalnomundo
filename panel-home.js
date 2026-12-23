@@ -16,7 +16,8 @@
     if (!text(item.title) && !text(item.label)) found.push('sem título');
     if (root !== 'socials' && !text(item.image)) found.push('sem foto');
     else if (broken(text(item.image))) found.push('a foto não abre');
-    const hasLink = !!destination(item) || (root === 'products' && (item.links || []).some(link => link.active !== false && destination(link)));
+    const stayDestination = (typeof window !== 'undefined' && window.CNM_CONTACT?.stayDestination) || (typeof require === 'function' ? require('./contact-links').stayDestination : null);
+    const hasLink = !!(root === 'stays' && stayDestination ? stayDestination(item) : destination(item)) || (root === 'products' && (item.links || []).some(link => link.active !== false && destination(link)));
     if (!hasLink) found.push(root === 'products' ? 'sem loja ou link' : 'sem link');
     if (root !== 'socials' && text(item.description).length < 15) found.push(text(item.description) ? 'descrição muito curta' : 'sem descrição');
     return found;
