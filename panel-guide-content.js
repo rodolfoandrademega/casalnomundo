@@ -49,7 +49,7 @@
     ],
     media: [
       step('Prepare um original', 'Escolha um arquivo que você tem direito de usar. A prévia é reduzida e recebe marca d’água. O original fica em armazenamento privado.', '#premium-original', '#premium-form'),
-      step('Revise a vitrine', 'Só as prévias marcadas como visíveis aparecem, no Site e na MegaBio, quando “Exibir catálogo de prévias” estiver ligado em Site › Acervo autoral. O público vê apenas prévias com marca d’água; o pedido chega pelo WhatsApp com o código do item.', '#premium-content')
+      step('Revise a vitrine', 'A MegaBio e o Site têm vitrines separadas: cada conteúdo aparece só onde estiver marcado. No Site, o acervo também depende de “Exibir catálogo de prévias”. O público vê apenas prévias com marca d’água; o pedido chega pelo WhatsApp com o código do item.', '#premium-content')
     ],
     users: [
       step('Cadastre a pessoa', 'Use um e-mail que a pessoa controla e defina uma senha inicial exclusiva. Selecione as seções necessárias ao trabalho dela antes de criar.', '#member-name', '#create-member-form'),

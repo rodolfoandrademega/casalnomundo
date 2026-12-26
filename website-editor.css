@@ -103,3 +103,13 @@
 @media(max-width:760px) {
   .website-fields [data-website-import-megabio], .website-fields [data-website-add-travel-sections] { display: block; width: 100%; margin: 0 0 10px; font-size: 13px }
 }
+/* Acervo: separate MegaBio and Site showcases */
+.premium-channel-tabs { display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2) }
+.premium-channel-tab { min-height: 40px; padding: 8px 16px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer }
+.premium-channel-tab.active { background: var(--surface, #fff); color: var(--ink, inherit); box-shadow: 0 1px 3px rgba(0,0,0,.12) }
+.premium-channel-tab:focus-visible { outline: 2px solid var(--sea); outline-offset: 2px }
+.premium-channels { display: grid; gap: 8px; margin: 4px 0 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px }
+.premium-channels legend { padding: 0 6px; font-weight: 600; font-size: .875rem }
+.premium-library { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px }
+.premium-library > summary { cursor: pointer; font-weight: 600; color: var(--muted); margin-bottom: 12px }
+.premium-library .premium-admin-record { opacity: .85 }

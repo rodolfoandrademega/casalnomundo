@@ -7,11 +7,11 @@
   const safe=value=>/^https:\/\/[^\s"'<>()]+$/i.test(String(value||''))?String(value):'';
   const money=cents=>Number.isSafeInteger(cents)&&cents>0?new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(cents/100):'';
   const code=item=>item?.code||('ACV-'+String(item?.id||'').replace(/-/g,'').slice(0,6).toUpperCase());
-  let catalogPromise=null;
-  function load(){
+  const catalogs={};
+  function load(channel='site'){channel=channel==='megabio'?'megabio':'site';
     // Only a successful answer is reused; a failed request is retried on the next call.
-    catalogPromise||=fetch('/api/premium-catalog').then(response=>{if(!response.ok)throw new Error('unavailable');return response.json();}).then(result=>Array.isArray(result.items)?result.items.filter(item=>safe(item.previewUrl)||safe(item.previewVideoUrl)):[]).catch(()=>{catalogPromise=null;return [];});
-    return catalogPromise;
+    catalogs[channel]||=fetch(channel==='megabio'?'/api/premium-catalog?canal=megabio':'/api/premium-catalog').then(response=>{if(!response.ok)throw new Error('unavailable');return response.json();}).then(result=>Array.isArray(result.items)?result.items.filter(item=>safe(item.previewUrl)||safe(item.previewVideoUrl)):[]).catch(()=>{delete catalogs[channel];return [];});
+    return catalogs[channel];
   }
   // The order goes to the couple's WhatsApp (or Instagram) with the item's name and code.
   function orderUrl(item,contactUrl){

@@ -1,4 +1,4 @@
-// MegaBio: "Acervo autoral" section with a few protected previews and a link to the full collection.
+// MegaBio: "Acervo autoral" section with its own showcase (separate from the Site's), protected previews only.
 (() => {
   const LIMIT=6;
   const ready=()=>new Promise(resolve=>{
@@ -8,12 +8,12 @@
   });
   async function start(){
     const container=document.getElementById('megabio-gallery');if(!container||!window.CNM_ACERVO)return;
-    const [items]=await Promise.all([window.CNM_ACERVO.load(),ready()]);
+    const [items]=await Promise.all([window.CNM_ACERVO.load('megabio'),ready()]);
     const data=window.CasalPage?.current?.()||{},site=data.website||{};
     const contactUrl=(data.contact?.active!==false&&data.contact?.url)||site.contactUrl||'';
     const more=document.getElementById('megabio-gallery-more');
-    if(more){more.href=site.portalEnabled?'/site?pagina=acervo':'/site#ws-gallery';more.hidden=site.enabled!==true;}
     if(items.length)window.CNM_ACERVO.mount(container,items,{contactUrl,limit:LIMIT});else container.innerHTML='';
+    if(more){more.hidden=items.length<=LIMIT;more.onclick=()=>{window.CNM_ACERVO.mount(container,items,{contactUrl});more.hidden=true;container.querySelectorAll('.acv-tile')[LIMIT]?.focus();};}
     window.CasalPage?.syncSections?.();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();

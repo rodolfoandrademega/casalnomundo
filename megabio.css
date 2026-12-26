@@ -106,3 +106,4 @@ body:not(.content-ready) [data-bio-section]{display:none}#page-load-status{paddi
 .acervo-more[hidden]{display:none}
 .acervo-more:hover{border-color:currentColor}
 .acervo-protect-note{margin:12px 0 0;font-size:12px;line-height:1.6;color:var(--muted);text-align:center}
+.acervo-more{width:100%;cursor:pointer}

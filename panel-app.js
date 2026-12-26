@@ -20,7 +20,7 @@
     let lastReport=null;
     const recordStats=(view,item)=>lastReport&&window.CNM_ANALYTICS.itemStats(lastReport,view,view==='stay'?[window.CNM_CONTACT.stayTrackingUrl(item,(data.stays||[]).indexOf(item))]:[item,...(item.links||[])].map(window.CNM_CONTACT.destination));
     const records=window.CNM_RECORDS.create({main:document.querySelector('.main'),getData:()=>data,can:section=>panelAccess.can(section),mediaField:(...args)=>imageField(...args),previewMedia:(...args)=>updateImagePreview(...args),onCommit:commitRecord,onMove:moveRecord,getStats:recordStats,mountPreview:frame=>window.CNM_PREVIEW?.mount(frame,{single:true,tools:previewTools}),onDelete:trashRecord,isBusy:()=>uploadingImage||contentBusy,notify,renderContact:()=>{renderFields('contact-fields',[['Texto do botão','contact.label',data.contact.label],['URL','contact.url',data.contact.url,true]]);document.getElementById('contact-fields').insertAdjacentHTML('beforeend',`<label class="item-visibility-switch"><input type="checkbox" role="switch" data-path="contact.active" ${data.contact.active!==false?'checked':''}>Exibir contato comercial na MegaBio</label>`);}});
-    const premiumEditor=window.CNM_PREMIUM_EDITOR.create({container:document.getElementById('view-media'),getClient:()=>supabaseClient,isNative:()=>panelAccess.native,getData:()=>data,notify});
+    const premiumEditor=window.CNM_PREMIUM_EDITOR.create({container:document.getElementById('view-media'),getClient:()=>supabaseClient,isNative:()=>panelAccess.native,getData:()=>data,notify,onChannel:channel=>setView('media',channel)});
     const websiteEditor=window.CNM_WEBSITE_EDITOR.create({getTutorialScope:()=>tutorialUserId,onManageMedia:()=>setView('media'),container:document.getElementById('view-website'),getData:()=>data,canEdit:()=>panelAccess.can('website'),canManageMedia:()=>panelAccess.native,onChange:site=>{if(panelAccess.can('website')){data.website=site;markDirty();}},onSave:()=>save(['website']),mediaField:(...args)=>imageField(...args),isBusy:()=>uploadingImage||contentBusy,notify});
     const nativeCenter=window.CNM_NATIVE_CENTER.create({getClient:()=>supabaseClient,isNative:()=>panelAccess.native,onRestore:restoreRecord,onMetrics:trashMetrics,notify});
     const panelGuide=window.CNM_PANEL_GUIDE?.create({
@@ -64,31 +64,33 @@
     const box=(title,id)=>`<div class="card"><h3>${title}</h3><div id="${id}"></div></div>`;
     const renderFields=(id,fields)=>document.getElementById(id).innerHTML=fields.map(f=>field(...f)).join('');
     const sitePanelNames={identity:'Identidade e publicação',hero:'Capa e apresentação',sections:'Categorias e indicações',contact:'Sobre e contato'};
+    const mediaChannelNames={megabio:'Acervo da MegaBio',site:'Acervo do Site'};
+    const subNames=view=>view==='media'?mediaChannelNames:sitePanelNames;
     const reportViews=new Set(['overview','reports-general','reports','reports-site']);
     let activeView;
     function setView(name, sitePanel=''){
       if(!panelAccess.can(name)||!Object.hasOwn(titles,name))return;
-      if(!Object.hasOwn(sitePanelNames,sitePanel))sitePanel='';
-      const previous=activeView;
+      if(!Object.hasOwn(subNames(name),sitePanel))sitePanel=name==='media'?'site':'';
+      const previous=activeView,previousChannel=premiumEditor.channel();
       activeView=name;
       // O endereço guarda a tela aberta: recarregar ou usar Voltar mantém o lugar.
       if(location.hash.slice(1)!==name)history[previous?'pushState':'replaceState'](null,'',location.pathname+location.search+'#'+name);
       if(name!=='reports')disposeMap();
       document.querySelectorAll('.view').forEach(view=>view.classList.toggle('active',view.id==='view-'+name));
       document.querySelectorAll('#menu [data-view]').forEach(button=>{
-        const active=button.dataset.view===name&&(name!=='website'||(button.dataset.sitePanel||'')===sitePanel);
+        const active=button.dataset.view===name&&((name!=='website'&&name!=='media')||(button.dataset.sitePanel||'')===sitePanel);
         button.classList.toggle('active',active);
         if(active)button.closest('details')?.setAttribute('open','');
         button.setAttribute('aria-current',active?'page':'false');
       });
       const [heading,description]=titles[name];
-      const title=name==='website'&&sitePanel?sitePanelNames[sitePanel]:heading;
+      const title=(name==='website'||name==='media')&&sitePanel?subNames(name)[sitePanel]:heading;
       document.getElementById('page-title').textContent=title;
       document.getElementById('page-lead').textContent=description;
       window.CNM_MOBILE.sectionChanged(title);
       if(name==='website')websiteEditor.showPanel(sitePanel);
       else if(previous==='website')websiteEditor.clear();
-      if(name==='media'&&previous!=='media')premiumEditor.render();
+      if(name==='media'&&(previous!=='media'||previousChannel!==sitePanel))premiumEditor.render(sitePanel);
       else if(previous==='media'&&name!=='media')premiumEditor.clear();
       if((name==='trash'||name==='activity')&&name!==previous)nativeCenter.open(name);
       if(reportViews.has(name)||(!paintedAnalytics&&records.isList(name)))refreshReport();
@@ -415,7 +417,7 @@
       const usable=button=>!button.hidden&&!button.disabled&&!button.closest('[hidden]');
       const screens=[...document.querySelectorAll('#menu [data-view]')].filter(usable).map(button=>{
         const view=button.dataset.view,panel=button.dataset.sitePanel||'';
-        return {label:panel?sitePanelNames[panel]:titles[view][0],group:button.closest('details')?.querySelector('summary').textContent||'Painel',run:()=>setView(view,panel)};
+        return {label:panel?subNames(view)[panel]:titles[view][0],group:button.closest('details')?.querySelector('summary').textContent||'Painel',run:()=>setView(view,panel)};
       });
       const lists=window.CNM_HOME.collections.filter(({view})=>panelAccess.can(view));
       return [...screens,

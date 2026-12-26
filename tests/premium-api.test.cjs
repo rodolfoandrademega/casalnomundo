@@ -15,3 +15,10 @@ test('video uploads also sign a watermarked preview clip, and a clip can be adde
  for(const body of [{previewFor:'../originals/x',previewVideoType:'video/mp4'},{previewFor:'0f8c2d4e-1111-4222-8333-944455556666',previewVideoType:'text/html'},{mimeType:'image/jpeg',size:10,previewVideoType:'video/webm'}]){result=await call(upload,{method:'POST',headers:{authorization:'Bearer native'},body},[{body:true}]);assert.equal(result.res.code,400);}
  result=await call(upload,{method:'POST',headers:{authorization:'Bearer member'},body:{previewFor:'0f8c2d4e-1111-4222-8333-944455556666',previewVideoType:'video/mp4'}},[{body:false}]);assert.equal(result.res.code,403);
 });
+test('the catalog keeps the MegaBio and Site showcases separate',async()=>{
+ const id=n=>`0f8c2d4e-1111-4222-8333-94445555666${n}`,row=(n,show_site,show_megabio)=>({id:id(n),title:'Item '+n,preview_path:`previews/${id(n)}.jpg`,show_site,show_megabio});
+ const rows=[row(1,true,false),row(2,false,true),row(3,true,true)];
+ const site=await call(catalog,{method:'GET',url:'/api/premium-catalog'},[{body:rows}]);assert.deepEqual(site.res.body.items.map(i=>i.title),['Item 1','Item 3']);assert.equal(site.res.body.channel,'site');
+ const bio=await call(catalog,{method:'GET',url:'/api/premium-catalog?canal=megabio'},[{body:rows}]);assert.deepEqual(bio.res.body.items.map(i=>i.title),['Item 2','Item 3']);assert.equal(bio.res.body.channel,'megabio');
+ assert(!JSON.stringify(bio.res.body.items).includes('show_'),'flags stay internal');
+});
