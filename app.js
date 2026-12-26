@@ -44,11 +44,17 @@
     document.querySelector('#socials').innerHTML = (d.socials || []).map((soc,i) => soc.active===false||!safeUrl(destination(soc))?'':anchor(destination(soc), `${socialIcon(soc)}<span class="social-label">${esc(soc.label)}</span>${socialArrow}`, 'social', `social_${i}`, soc.label)).join('');
     const contact = d.contact || {};
     document.querySelector('#contact').innerHTML = contact.active!==false&&safeUrl(contact.url)?anchor(contact.url, `${esc(text(contact.label) || 'Contato')} ↗`, 'contact', 'contact', text(contact.label)):'';
-    for(const [key,id] of Object.entries({stays:'stays',destinations:'destination-grid',highlights:'highlights',products:'products',socials:'socials'})){const section=document.querySelector(`[data-bio-section="${key}"]`);section.hidden=!profile.sections[key].enabled||!(document.getElementById(id).children.length||(key==='socials'&&document.getElementById('contact').children.length));}
-    const navigation=document.getElementById('bio-navigation');if(navigation){const visible=[...document.querySelectorAll('[data-bio-section]')].filter(section=>!section.hidden);visible.forEach(section=>section.id='bio-'+section.dataset.bioSection);navigation.hidden=visible.length<2;navigation.innerHTML=visible.map(section=>{const title=profile.sections[section.dataset.bioSection].title;return `<a href="#${section.id}" title="${esc(title)}">${esc(title)}</a>`;}).join('');}
+    lastProfile=profile;lastData=d;syncSections();
     document.body.classList.add('content-ready');
     const loading=document.getElementById('page-load-status');if(loading)loading.hidden=true;
     stopPromotionObserver();stopPromotionObserver=window.CNM_PROMOTION_VIEWS.watch(document,track,seenPromotions);
+  }
+  // Shows only sections with visible items, and rebuilds the section shortcuts (also after the gallery loads).
+  let lastProfile=null,lastData=null;
+  function syncSections(){
+    const profile=lastProfile;if(!profile)return;
+    for(const [key,id] of Object.entries({stays:'stays',destinations:'destination-grid',highlights:'highlights',products:'products',gallery:'megabio-gallery',socials:'socials'})){const section=document.querySelector(`[data-bio-section="${key}"]`);section.hidden=!profile.sections[key].enabled||!(document.getElementById(id).children.length||(key==='socials'&&document.getElementById('contact').children.length));}
+    const navigation=document.getElementById('bio-navigation');if(navigation){const visible=[...document.querySelectorAll('[data-bio-section]')].filter(section=>!section.hidden);visible.forEach(section=>section.id='bio-'+section.dataset.bioSection);navigation.hidden=visible.length<2;navigation.innerHTML=visible.map(section=>{const title=profile.sections[section.dataset.bioSection].title;return `<a href="#${section.id}" title="${esc(title)}">${esc(title)}</a>`;}).join('');}
   }
 
   async function deadline(operation,ms){let timer;try{return await Promise.race([operation,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Content timed out')),ms);})]);}finally{clearTimeout(timer);}}
@@ -73,7 +79,7 @@
     if (!serverLoaded && !Object.keys(data || {}).length) data = await loadDefaults();
     render(data);
   }
-  window.CasalPage = { KEY, render, normalizeContent };
+  window.CasalPage = { KEY, render, normalizeContent, syncSections, current: () => lastData };
   async function track(payload) {
     try { if (window.CNM_SUPABASE_READY) await window.CNM_SUPABASE_READY; } catch (_) {}
     if (window.CNM_SUPABASE_CLIENT) {

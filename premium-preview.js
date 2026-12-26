@@ -8,5 +8,28 @@
   else{objectUrl=URL.createObjectURL(file);source=await new Promise((resolve,reject)=>{const image=new Image();timer=setTimeout(()=>reject(new Error('timeout')),15000);image.onload=()=>resolve(image);image.onerror=()=>reject(new Error('decode'));image.src=objectUrl;});clearTimeout(timer);}
   const width=video?source.videoWidth:source.width,height=video?source.videoHeight:source.height;if(!width||!height||width*height>100000000)throw new Error('dimensions');const scale=Math.min(1,960/Math.max(width,height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));const context=canvas.getContext('2d');if(!context)throw new Error('canvas');context.fillStyle='#ffffff';context.fillRect(0,0,canvas.width,canvas.height);context.drawImage(source,0,0,canvas.width,canvas.height);watermark(context,canvas.width,canvas.height,brand);const encode=quality=>new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));let blob=await encode(.65);if(blob?.size>1048576)blob=await encode(.4);if(!blob?.size||blob.size>1048576)throw new Error('preview');return {blob,resolution:`${width} × ${height} px`,mediaType:video?'video':'photo'};
  }catch(_){throw new Error('Não foi possível gerar a prévia protegida. Escolha outra foto ou um vídeo compatível.');}finally{clearTimeout(timer);if(video&&source){source.pause();source.removeAttribute('src');source.load();}else source?.close?.();if(objectUrl)URL.revokeObjectURL(objectUrl);}}
- window.CNM_PREMIUM_PREVIEW={validate,watermark,create,MAX};
+ // Short moving preview for videos: max 640 px, no audio, watermark burned into every frame.
+ function clipType(){if(typeof MediaRecorder==='undefined'||typeof HTMLCanvasElement==='undefined'||!HTMLCanvasElement.prototype.captureStream)return '';for(const type of ['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4;codecs=avc1','video/mp4'])if(MediaRecorder.isTypeSupported?.(type))return type;return '';}
+ async function createClip(file,brand,{seconds=12,maxSide=640,fps=24,bitrate=650000,onProgress}={}){
+  const type=clipType();if(!type||!String(file?.type).startsWith('video/'))return null;
+  const objectUrl=URL.createObjectURL(file),video=document.createElement('video');let recorder,timer,stream;
+  video.muted=true;video.playsInline=true;video.preload='auto';
+  try{
+   await new Promise((resolve,reject)=>{timer=setTimeout(()=>reject(new Error('timeout')),20000);video.onerror=()=>reject(new Error('decode'));video.onloadedmetadata=()=>resolve();video.src=objectUrl;});clearTimeout(timer);
+   const width=video.videoWidth,height=video.videoHeight;if(!width||!height)throw new Error('dimensions');
+   const scale=Math.min(1,maxSide/Math.max(width,height)),canvas=document.createElement('canvas');canvas.width=Math.max(2,Math.round(width*scale/2)*2);canvas.height=Math.max(2,Math.round(height*scale/2)*2);
+   const context=canvas.getContext('2d');if(!context)throw new Error('canvas');
+   const total=Number.isFinite(video.duration)&&video.duration>0?video.duration:seconds,length=Math.min(seconds,total),start=total>length+3?Math.min(2,total-length):0;
+   if(start>0)await new Promise(resolve=>{video.onseeked=()=>resolve();video.currentTime=start;});
+   const draw=()=>{context.drawImage(video,0,0,canvas.width,canvas.height);watermark(context,canvas.width,canvas.height,brand);};draw();
+   stream=canvas.captureStream(fps);const chunks=[];recorder=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:bitrate});recorder.ondataavailable=event=>{if(event.data?.size)chunks.push(event.data);};
+   const stopped=new Promise(resolve=>{recorder.onstop=resolve;});recorder.start(250);await video.play();
+   await new Promise(resolve=>{const tick=()=>{draw();const done=video.currentTime-start;onProgress?.(Math.min(1,done/length));if(video.ended||done>=length){resolve();return;}timer=setTimeout(tick,1000/fps);};tick();});
+   video.pause();recorder.stop();await stopped;
+   const blob=new Blob(chunks,{type:type.split(';')[0]});if(!blob.size||blob.size>10*1024*1024)throw new Error('size');
+   return {blob,type:blob.type};
+  }catch(_){throw new Error('Não foi possível gerar a prévia em vídeo neste navegador. A foto de capa protegida continua disponível.');}
+  finally{clearTimeout(timer);try{if(recorder&&recorder.state!=='inactive')recorder.stop();}catch(_){}stream?.getTracks().forEach(track=>track.stop());video.pause();video.removeAttribute('src');video.load();URL.revokeObjectURL(objectUrl);}
+ }
+ window.CNM_PREMIUM_PREVIEW={validate,watermark,create,createClip,clipType,MAX};
 })();

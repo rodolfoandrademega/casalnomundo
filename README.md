@@ -2,6 +2,13 @@
 
 Link page estática com painel de edição e relatórios. Em produção, o conteúdo, o login administrativo e os eventos de analytics usam Supabase. A Vercel serve os arquivos estáticos e `/api/config`.
 
+## Acervo autoral protegido (26/12/2026)
+
+- **Onde aparece:** no Site (página Acervo) e na MegaBio (seção "Acervo autoral", até 6 prévias + "Ver acervo completo"; pode ser desligada em Perfil › Seções). Liga com a opção Acervo de fotos e vídeos do Site.
+- **Proteção:** o original fica no bucket privado `premium-originals`; o público recebe só prévias reduzidas com marca d'água gravada (foto até 960 px; vídeo com trecho de até 12 s, 640 px, sem som). Por cima: segunda camada de marca d'água, bloqueio de clique direito/arrastar/salvar, desfoque ao perder o foco ou ao usar atalhos de captura, impressão em branco. Um print continua possível em qualquer site, mas sai com marca d'água e sem qualidade.
+- **Venda:** "Quero este conteúdo" abre o WhatsApp do contato da MegaBio (ou do Site) com o título e o código ACV-XXXXXX. Depois do pagamento, "Baixar original" no painel gera um link temporário para enviar o arquivo.
+- **Configuração:** rodar `supabase/premium-video-previews.sql` (prévias em vídeo e acervo na MegaBio). Vídeos já cadastrados podem ganhar o trecho em "Gerar prévia em vídeo" (escolhendo o mesmo vídeo de novo).
+
 ## Auditoria de segurança (22/12/2026)
 
 Testado no ar, sem login, em casalnomundo.com.br e no Supabase com a chave pública:

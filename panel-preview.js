@@ -6,7 +6,7 @@
   const containers = {stays:'stays', destinations:'destination-grid', highlights:'highlights', products:'products', socials:'socials'};
 
   const sectionShell = (root, title, note = '') => `<section class="section" data-bio-section="${root}"><div class="section-heading"><h2>${title}</h2>${note ? `<span>${note}</span>` : ''}</div><div class="${{stays:'stay-list',destinations:'destination-grid',highlights:'highlight-list',products:'product-list',socials:'socials'}[root]}" id="${containers[root]}"></div>${root === 'socials' ? '<div id="contact"></div>' : ''}</section>`;
-  const body = `<main class="page"><header class="hero" id="hero" hidden></header><section class="identity" id="identity"></section><nav class="bio-navigation" id="bio-navigation" hidden></nav>${sectionShell('stays','Onde ficar','Hospedagens selecionadas')}${sectionShell('destinations','Explore por perto','Destinos selecionados')}${sectionShell('highlights','Destaques')}${sectionShell('products','Achados para viajar')}${sectionShell('socials','Continue a viagem','Redes e contato')}<div class="bio-brand"><span class="brand-plate"><img class="brand-wordmark" src="/assets/brand/logo.png" alt="Casal no Mundo" width="180" height="84"></span></div></main>`;
+  const body = `<main class="page"><header class="hero" id="hero" hidden></header><section class="identity" id="identity"></section><nav class="bio-navigation" id="bio-navigation" hidden></nav>${sectionShell('stays','Onde ficar','Hospedagens selecionadas')}${sectionShell('destinations','Explore por perto','Destinos selecionados')}${sectionShell('highlights','Destaques')}<section class="section" data-bio-section="gallery" hidden><div class="section-heading"><h2>Acervo autoral</h2><span>Fotos e vídeos exclusivos</span></div></section>${sectionShell('products','Achados para viajar')}${sectionShell('socials','Continue a viagem','Redes e contato')}<div class="bio-brand"><span class="brand-plate"><img class="brand-wordmark" src="/assets/brand/logo.png" alt="Casal no Mundo" width="180" height="84"></span></div></main>`;
 
   function shell(origin, {single, pickable}) {
     const css = ['/vendor/fonts/fonts.css', '/button-design.css', '/megabio.css', '/brand.css'].map(href => `<link rel="stylesheet" href="${origin}${href}">`).join('');
@@ -54,7 +54,8 @@
 
     const visible = [...doc.querySelectorAll('[data-bio-section]')].filter(section => {
       const root = section.dataset.bioSection;
-      section.hidden = !profile.sections[root].enabled || !(doc.getElementById(containers[root]).children.length || (root === 'socials' && contactBox.children.length));
+      // The protected collection loads only on the live page, never inside the panel preview.
+      section.hidden = root === 'gallery' || !profile.sections[root].enabled || !(doc.getElementById(containers[root]).children.length || (root === 'socials' && contactBox.children.length));
       section.id = 'bio-' + root;
       return !section.hidden;
     });

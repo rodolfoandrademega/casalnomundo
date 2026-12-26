@@ -99,3 +99,10 @@ body:not(.content-ready) [data-bio-section]{display:none}#page-load-status{paddi
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.stay,.destination,.highlight,.product,.social,.contact,.bio-navigation a{transition:none}.stay:hover,.destination:hover,.highlight:hover,.product:hover{transform:none}}
 
 @media(max-width:360px){.socials{grid-template-columns:1fr}}
+/* Acervo autoral na MegaBio */
+.acervo-lead{margin:-4px 0 18px;font-size:14px;line-height:1.7;color:var(--muted);overflow-wrap:anywhere}
+.acervo-section .acv-tile{background:var(--surface,#fff);color:var(--card-ink,var(--black));border-color:var(--line)}
+.acervo-more{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin-top:16px;padding:12px 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface,#fff);color:var(--card-ink,var(--black));font:600 14px/1.2 'Inter',sans-serif;text-decoration:none}
+.acervo-more[hidden]{display:none}
+.acervo-more:hover{border-color:currentColor}
+.acervo-protect-note{margin:12px 0 0;font-size:12px;line-height:1.6;color:var(--muted);text-align:center}

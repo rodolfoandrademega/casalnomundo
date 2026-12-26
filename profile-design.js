@@ -1,6 +1,6 @@
 (() => {
   const DEFAULT_TITLE='Casal no Mundo';
-  const SECTION_DEFAULTS={stays:{label:'Hospedagens',title:'Onde ficar'},destinations:{label:'Destinos',title:'Explore por perto'},highlights:{label:'Destaques',title:'Destaques'},products:{label:'Produtos',title:'Achados para viajar'},socials:{label:'Redes e contato',title:'Continue a viagem'}};
+  const SECTION_DEFAULTS={stays:{label:'Hospedagens',title:'Onde ficar'},destinations:{label:'Destinos',title:'Explore por perto'},highlights:{label:'Destaques',title:'Destaques'},products:{label:'Produtos',title:'Achados para viajar'},gallery:{label:'Acervo autoral',title:'Acervo autoral'},socials:{label:'Redes e contato',title:'Continue a viagem'}};
   const DEFAULT_COLORS=Object.freeze({background:'#ffffff',text:'#171717',accent:'#f36b35',surface:'#ffffff'});
   const PRESETS={original:{label:'Original',colors:DEFAULT_COLORS},forest:{label:'Floresta',colors:{background:'#f1f5ee',text:'#20382b',accent:'#3d7152',surface:'#ffffff'}},sunset:{label:'Pôr do sol',colors:{background:'#fff4ef',text:'#472f2c',accent:'#ba5940',surface:'#fffaf7'}},night:{label:'Noite',colors:{background:'#172822',text:'#edf4e9',accent:'#f4a77a',surface:'#223a2e'}}};
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

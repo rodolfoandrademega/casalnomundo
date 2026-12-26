@@ -3,7 +3,7 @@ function fresh(){return api.starter();}
 async function page(pagina='inicio',options={}){
  const {JSDOM}=require(process.env.JSDOM_MODULE),dom=new JSDOM(fs.readFileSync(path.join(__dirname,'../site.html'),'utf8'),{url:'https://example.com/site?pagina='+pagina,runScripts:'outside-only'}),w=dom.window;
  w.scrollTo=()=>{};w.HTMLMediaElement.prototype.pause=function(){};
- for(const file of ['contact-links.js','website-starter.js','website-portal.js','website-model.js'])w.eval(fs.readFileSync(path.join(__dirname,'..',file),'utf8'));
+ for(const file of ['contact-links.js','premium-guard.js','website-starter.js','website-portal.js','website-model.js'])w.eval(fs.readFileSync(path.join(__dirname,'..',file),'utf8'));
  w.fetch=async()=>({ok:true,json:async()=>({items:options.items||[]})});w.CNM_SUPABASE_CLIENT={from:table=>({insert:async row=>options.events?.push({table,...row}),select(){return this},eq(){return this},maybeSingle:async()=>({data:{payload:{website:options.site||{name:'Casal no Mundo',enabled:false,sections:[]}}}})})};
  w.eval(fs.readFileSync(path.join(__dirname,'../website-page.js'),'utf8'));await new Promise(setImmediate);return {dom,w,doc:w.document};
 }
